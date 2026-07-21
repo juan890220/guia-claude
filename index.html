@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -438,6 +438,7 @@ footer {
 [data-theme="light"] code { background: var(--surface-2); color: var(--accent); }
 #search-wrap {
   position: relative; margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
 }
 #search-btn {
   background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
@@ -538,16 +539,117 @@ footer {
 @media (max-width: 500px) {
   #referral-banner { bottom: 12px; right: 12px; left: 12px; width: auto; }
 }
+/* PROGRESS BAR */
+#progress-bar-wrap {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  height: 4px; background: var(--surface-3);
+}
+#progress-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #6fbf73, #4caf50);
+  transition: width .1s linear;
+  box-shadow: 0 0 6px rgba(111,191,115,.5);
+}
+#progress-label {
+  position: fixed; bottom: 8px; right: 16px; z-index: 201;
+  font-size: 10px; color: var(--text-muted); font-family: 'DM Sans';
+  pointer-events: none; opacity: 0; transition: opacity .3s;
+}
+body:hover #progress-label { opacity: 1; }
+
+/* GLOSSARY TOOLTIP */
+.gterm {
+  border-bottom: 1px dashed var(--accent);
+  cursor: help; color: inherit;
+  position: relative;
+}
+.gterm .gtooltip {
+  display: none; position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px; width: 260px;
+  font-size: 12px; color: var(--text-dim); line-height: 1.5;
+  box-shadow: 0 6px 20px rgba(0,0,0,.3); z-index: 50;
+  pointer-events: none;
+}
+.gterm .gtooltip strong { color: var(--accent); display: block; margin-bottom: 3px; }
+.gterm .gtooltip::after {
+  content: ''; position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--border);
+}
+.gterm:hover .gtooltip { display: block; }
+
+/* GLOSSARY PANEL */
+#glossary-panel {
+  display: none; position: fixed; top: var(--header-h); right: 0; bottom: 4px;
+  width: 320px; background: var(--surface); border-left: 1px solid var(--border);
+  overflow-y: auto; z-index: 80; padding: 16px;
+  box-shadow: -4px 0 20px rgba(0,0,0,.15);
+}
+#glossary-panel.open { display: block; }
+#glossary-panel h3 { font-size: 14px; color: var(--accent); margin-bottom: 12px; }
+#glossary-panel input {
+  width: 100%; padding: 8px 12px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 6px; color: var(--text);
+  font-family: 'DM Sans'; font-size: 13px; margin-bottom: 12px; outline: none;
+}
+#glossary-panel input:focus { border-color: var(--accent); }
+.glossary-entry { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--surface-3); }
+.glossary-entry dt { font-weight: 700; color: var(--accent-light); font-size: 13px; }
+.glossary-entry dd { font-size: 12px; color: var(--text-dim); margin-top: 3px; line-height: 1.5; }
+#glossary-btn {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+  padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  font-family: 'DM Sans'; white-space: nowrap; margin-right: 8px;
+}
+#glossary-btn:hover { border-color: var(--accent); color: var(--text); }
+
+/* CMD BLOCKS */
+.cmd-block {
+  background: #0d1117; border-radius: 8px; margin: 12px 0; overflow: hidden;
+}
+[data-theme="light"] .cmd-block { background: #1e1e2e; }
+.cmd-block .cmd-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; background: rgba(255,255,255,.04);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  font-size: 11px; color: #999; font-family: 'DM Sans';
+}
+.cmd-block .cmd-dot { width: 10px; height: 10px; border-radius: 50%; }
+.cmd-block .cmd-body { padding: 14px; }
+.cmd-block .cmd-body code {
+  display: block; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.8; background: transparent; padding: 0;
+  color: #e8e8e8;
+}
+.cmd-block .cmd-body code .prompt { color: #6fbf73; user-select: none; }
+.cmd-block .cmd-body code .comment { color: #666; }
+.cmd-block .cmd-body code .output { color: #999; }
+.cmd-block .cmd-body code .highlight { color: #ffd54f; }
 </style>
 </head>
 <body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar-wrap"><div id="progress-bar-fill"></div></div>
+<div id="progress-label">0%</div>
+
+<!-- GLOSSARY PANEL -->
+<div id="glossary-panel">
+  <h3>📖 Glosario de términos</h3>
+  <input type="text" id="glossary-search" placeholder="Buscar término..." oninput="filterGlossary(this.value)">
+  <dl id="glossary-list"></dl>
+</div>
 
 <header>
   <button id="menu-toggle" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
   <div class="logo">Guía Claude <span>De Cero a Experto · Julio 2026</span></div>
   <div id="search-wrap">
-    <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar modo claro/oscuro">🌙</button>
+    <button id="glossary-btn" onclick="toggleGlossary()" title="Glosario de términos">📖 Glosario</button>
     <button id="search-btn" onclick="openSearch()">🔍 Buscar <kbd style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-size:10px;margin-left:4px">Ctrl+K</kbd></button>
+    <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar modo claro/oscuro">☀️</button>
   </div>
 </header>
 
@@ -564,6 +666,7 @@ footer {
     <a href="#intro">¿Qué es Claude?</a>
     <a href="#ruta">Ruta de aprendizaje</a>
     <a href="#vocabulario">Vocabulario esencial</a>
+    <a href="#tokens">Tokens en profundidad</a>
     <a href="#modelos">Modelos: Opus, Sonnet, Haiku</a>
     <a href="#interfaces">Dónde usar Claude</a>
     <div class="section-label">Uso práctico</div>
@@ -595,7 +698,11 @@ footer {
     <a href="#mcp">MCP y conectores</a>
     <a href="#skills">Skills y herramientas</a>
     <a href="#instalar-skills">Instalar skills de GitHub</a>
+    <a href="#github">GitHub: repositorios y proyectos</a>
+    <a href="#nvidia-nim">NVIDIA NIM APIs</a>
+    <a href="#cmd-basico">Terminal y CMD básico</a>
     <div class="section-label">Referencia</div>
+    <a href="#faq">Preguntas frecuentes</a>
     <a href="#seguridad">Seguridad y privacidad</a>
     <a href="#errores">Errores comunes</a>
     <a href="#recomendaciones">Recomendaciones de expertos</a>
@@ -777,7 +884,7 @@ footer {
 <div class="vocab-grid">
   <dl class="vocab-item"><dt>LLM (Large Language Model)</dt><dd>Modelo de lenguaje grande. Programa de IA entrenado con texto masivo para entender y generar lenguaje. Claude es un LLM.</dd></dl>
   <dl class="vocab-item"><dt>Prompt</dt><dd>La instrucción o pregunta que le das a Claude. Es el "input" — lo que escribes en el chat.</dd></dl>
-  <dl class="vocab-item"><dt>Token</dt><dd>Unidad mínima de texto que procesa el modelo. 1 token ≈ ¾ de palabra en español. Una página ≈ 400 tokens.</dd></dl>
+  <dl class="vocab-item"><dt>Token</dt><dd>Unidad mínima de texto que procesa el modelo. 1 token ≈ ¾ de palabra en español. Una página ≈ 400 tokens. Las imágenes, PDFs y audio también consumen tokens. <a href="#tokens">→ Ver sección completa</a></dd></dl>
   <dl class="vocab-item"><dt>Contexto (Context Window)</dt><dd>La "memoria de trabajo" de Claude para una conversación. Todo lo que puede "ver" a la vez: prompt + archivos + historial del chat.</dd></dl>
   <dl class="vocab-item"><dt>Alucinación (Hallucination)</dt><dd>Cuando el modelo genera información falsa pero presentada con confianza. Ocurre especialmente con datos específicos.</dd></dl>
   <dl class="vocab-item"><dt>System Prompt</dt><dd>Instrucciones previas que definen el comportamiento de Claude antes de que el usuario escriba. En Proyectos se llama "Instrucciones".</dd></dl>
@@ -788,6 +895,275 @@ footer {
   <dl class="vocab-item"><dt>Ingeniería de Contexto</dt><dd>El arte de estructurar todo lo que Claude recibe (instrucciones, archivos, ejemplos) para obtener mejores resultados. Evolución del "prompt engineering".</dd></dl>
   <dl class="vocab-item"><dt>RAG</dt><dd>Retrieval Augmented Generation. Técnica donde el modelo consulta documentos externos antes de responder, para dar respuestas más precisas.</dd></dl>
 </div>
+</section>
+
+<!-- ============================================ -->
+<!-- TOKENS EN PROFUNDIDAD -->
+<!-- ============================================ -->
+<section id="tokens">
+<h2>Tokens en profundidad</h2>
+
+<p>Un <strong>token</strong> es la unidad mínima que Claude procesa y con la que se mide todo: el costo, el límite de memoria, la velocidad de respuesta. Entender cómo se consumen tokens según el tipo de contenido te permite tomar decisiones que ahorran dinero y mejoran los resultados.</p>
+
+<h3>¿Qué es exactamente un token?</h3>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">Cómo el texto se divide en tokens</text>
+
+  <!-- Token breakdown visual -->
+  <rect x="30" y="42" width="640" height="40" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="350" y="68" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="14">"Hola, ¿cómo puedo ayudarte hoy?"</text>
+
+  <!-- Arrow -->
+  <text x="350" y="100" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="12">↓ Claude divide esto en tokens ↓</text>
+
+  <!-- Token boxes -->
+  <rect x="30"  y="115" width="60"  height="30" rx="4" fill="rgba(212,145,94,.15)" stroke="#d4915e"/>
+  <text x="60"  y="135" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="11">Hola</text>
+  <rect x="95"  y="115" width="20"  height="30" rx="4" fill="rgba(100,181,246,.15)" stroke="#64b5f6"/>
+  <text x="105" y="135" text-anchor="middle" fill="#64b5f6" font-family="JetBrains Mono" font-size="11">,</text>
+  <rect x="120" y="115" width="30"  height="30" rx="4" fill="rgba(111,191,115,.15)" stroke="#6fbf73"/>
+  <text x="135" y="135" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="11"> ¿</text>
+  <rect x="155" y="115" width="55"  height="30" rx="4" fill="rgba(212,145,94,.15)" stroke="#d4915e"/>
+  <text x="182" y="135" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="11">cómo</text>
+  <rect x="215" y="115" width="55"  height="30" rx="4" fill="rgba(100,181,246,.15)" stroke="#64b5f6"/>
+  <text x="242" y="135" text-anchor="middle" fill="#64b5f6" font-family="JetBrains Mono" font-size="11"> pue</text>
+  <rect x="275" y="115" width="40"  height="30" rx="4" fill="rgba(179,157,219,.15)" stroke="#b39ddb"/>
+  <text x="295" y="135" text-anchor="middle" fill="#b39ddb" font-family="JetBrains Mono" font-size="11">do</text>
+  <rect x="320" y="115" width="65"  height="30" rx="4" fill="rgba(111,191,115,.15)" stroke="#6fbf73"/>
+  <text x="352" y="135" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="11"> ayud</text>
+  <rect x="390" y="115" width="40"  height="30" rx="4" fill="rgba(212,145,94,.15)" stroke="#d4915e"/>
+  <text x="410" y="135" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="11">arte</text>
+  <rect x="435" y="115" width="50"  height="30" rx="4" fill="rgba(100,181,246,.15)" stroke="#64b5f6"/>
+  <text x="460" y="135" text-anchor="middle" fill="#64b5f6" font-family="JetBrains Mono" font-size="11"> hoy</text>
+  <rect x="490" y="115" width="20"  height="30" rx="4" fill="rgba(229,115,115,.15)" stroke="#e57373"/>
+  <text x="500" y="135" text-anchor="middle" fill="#e57373" font-family="JetBrains Mono" font-size="11">?</text>
+  <rect x="515" y="115" width="20"  height="30" rx="4" fill="rgba(179,157,219,.15)" stroke="#b39ddb"/>
+  <text x="525" y="135" text-anchor="middle" fill="#b39ddb" font-family="JetBrains Mono" font-size="11">"</text>
+
+  <text x="570" y="135" fill="#999" font-family="DM Sans" font-size="11">≈ 10 tokens</text>
+</svg>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>Referencia rápida</th><th>Tokens aproximados</th></tr></thead>
+<tbody>
+<tr><td>1 palabra en español</td><td>~1.3 tokens</td></tr>
+<tr><td>1 párrafo (100 palabras)</td><td>~130 tokens</td></tr>
+<tr><td>1 página A4 de texto</td><td>~400–500 tokens</td></tr>
+<tr><td>1 libro de 300 páginas</td><td>~120,000–150,000 tokens</td></tr>
+<tr><td>Ventana máxima Haiku 4.5</td><td>200,000 tokens (~500 págs)</td></tr>
+<tr><td>Ventana máxima Sonnet / Opus</td><td>1,000,000 tokens (~2,500 págs)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn-box">
+<strong>Nuevo tokenizador en Opus 4.7+ y Sonnet 5:</strong> Claude Opus 4.7 y modelos posteriores (incluyendo Fable 5, Mythos 5 y Sonnet 5) usan un tokenizador nuevo que produce aproximadamente un 30% más de tokens para el mismo texto. Esto mejora el rendimiento pero aumenta el costo si migras desde modelos más antiguos.
+</div>
+
+<h3>Consumo de tokens por tipo de contenido</h3>
+<p>No solo el texto consume tokens. Imágenes, PDFs y archivos tienen sus propias reglas. Esta tabla, basada en la <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank">documentación oficial de Anthropic</a>, te permite comparar el costo real de cada tipo de entrada.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">Tokens consumidos por tipo de contenido</text>
+
+  <!-- Header row -->
+  <rect x="10" y="32" width="680" height="28" rx="4" fill="var(--surface-2)"/>
+  <text x="120" y="51" text-anchor="middle" fill="var(--accent-light)" font-family="DM Sans" font-size="10" font-weight="700">TIPO DE ENTRADA</text>
+  <text x="320" y="51" text-anchor="middle" fill="var(--accent-light)" font-family="DM Sans" font-size="10" font-weight="700">TOKENS APROX.</text>
+  <text x="490" y="51" text-anchor="middle" fill="var(--accent-light)" font-family="DM Sans" font-size="10" font-weight="700">COSTO Sonnet (MTok $3)</text>
+  <text x="635" y="51" text-anchor="middle" fill="var(--accent-light)" font-family="DM Sans" font-size="10" font-weight="700">EFICIENCIA</text>
+
+  <!-- Row 1: Short text -->
+  <line x1="10" y1="60" x2="690" y2="60" stroke="var(--border)" stroke-width="1"/>
+  <text x="20" y="78" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">📝 Texto corto (email, prompt)</text>
+  <text x="20" y="92" fill="#999" font-family="DM Sans" font-size="9">~200 palabras</text>
+  <text x="320" y="80" text-anchor="middle" fill="var(--text-dim)" font-family="JetBrains Mono" font-size="11">~260</text>
+  <text x="490" y="80" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="11">$0.00078</text>
+  <rect x="590" y="72" width="90" height="10" rx="3" fill="var(--surface-3)"/>
+  <rect x="590" y="72" width="85" height="10" rx="3" fill="rgba(111,191,115,.6)"/>
+
+  <!-- Row 2: Document page -->
+  <line x1="10" y1="102" x2="690" y2="102" stroke="var(--border)" stroke-width="1"/>
+  <text x="20" y="120" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">📄 Texto enriquecido (Word, MD)</text>
+  <text x="20" y="134" fill="#999" font-family="DM Sans" font-size="9">1 página A4 ~500 palabras</text>
+  <text x="320" y="122" text-anchor="middle" fill="var(--text-dim)" font-family="JetBrains Mono" font-size="11">~650</text>
+  <text x="490" y="122" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="11">$0.00195</text>
+  <rect x="590" y="114" width="90" height="10" rx="3" fill="var(--surface-3)"/>
+  <rect x="590" y="114" width="78" height="10" rx="3" fill="rgba(111,191,115,.5)"/>
+
+  <!-- Row 3: PDF native -->
+  <line x1="10" y1="144" x2="690" y2="144" stroke="var(--border)" stroke-width="1"/>
+  <text x="20" y="162" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">📕 PDF nativo (texto seleccionable)</text>
+  <text x="20" y="176" fill="#999" font-family="DM Sans" font-size="9">10 páginas, ~5,000 palabras</text>
+  <text x="320" y="164" text-anchor="middle" fill="var(--text-dim)" font-family="JetBrains Mono" font-size="11">~20,000–45,000</text>
+  <text x="490" y="164" text-anchor="middle" fill="#ffd54f" font-family="JetBrains Mono" font-size="11">$0.06–$0.135</text>
+  <rect x="590" y="156" width="90" height="10" rx="3" fill="var(--surface-3)"/>
+  <rect x="590" y="156" width="40" height="10" rx="3" fill="rgba(255,213,79,.6)"/>
+
+  <!-- Row 4: PDF as Markdown -->
+  <line x1="10" y1="186" x2="690" y2="186" stroke="var(--border)" stroke-width="1"/>
+  <text x="20" y="204" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">📗 PDF convertido a Markdown</text>
+  <text x="20" y="218" fill="#999" font-family="DM Sans" font-size="9">Mismo contenido, formato .md</text>
+  <text x="320" y="206" text-anchor="middle" fill="var(--text-dim)" font-family="JetBrains Mono" font-size="11">~3,000–5,000</text>
+  <text x="490" y="206" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="11">$0.009–$0.015</text>
+  <rect x="590" y="198" width="90" height="10" rx="3" fill="var(--surface-3)"/>
+  <rect x="590" y="198" width="85" height="10" rx="3" fill="rgba(111,191,115,.7)"/>
+
+  <!-- Row 5: Image small -->
+  <line x1="10" y1="228" x2="690" y2="228" stroke="var(--border)" stroke-width="1"/>
+  <text x="20" y="246" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">🖼️ Imagen pequeña (200×200 px)</text>
+  <text x="20" y="260" fill="#999" font-family="DM Sans" font-size="9">Fórmula: (ancho × alto) / 750</text>
+  <text x="320" y="248" text-anchor="middle" fill="var(--text-dim)" font-family="JetBrains Mono" font-size="11">~54</text>
+  <text x="490" y="248" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="11">$0.00016</text>
+  <rect x="590" y="240" width="90" height="10" rx="3" fill="var(--surface-3)"/>
+  <rect x="590" y="240" width="88" height="10" rx="3" fill="rgba(111,191,115,.8)"/>
+
+  <!-- Row 6: Image large -->
+  <line x1="10" y1="270" x2="690" y2="270" stroke="var(--border)" stroke-width="1"/>
+  <text x="20" y="288" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">🖼️ Imagen grande (1092×1092 px)</text>
+  <text x="20" y="302" fill="#999" font-family="DM Sans" font-size="9">Máximo sin redimensionar (1:1)</text>
+  <text x="320" y="290" text-anchor="middle" fill="var(--text-dim)" font-family="JetBrains Mono" font-size="11">~1,590</text>
+  <text x="490" y="290" text-anchor="middle" fill="#ffd54f" font-family="JetBrains Mono" font-size="11">$0.0048</text>
+  <rect x="590" y="282" width="90" height="10" rx="3" fill="var(--surface-3)"/>
+  <rect x="590" y="282" width="55" height="10" rx="3" fill="rgba(255,213,79,.6)"/>
+</svg>
+</div>
+
+<h3>Tabla comparativa completa por tipo de contenido y modelo</h3>
+<p>Fuente: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank">platform.claude.com/docs/en/about-claude/pricing</a> y <a href="https://docs.anthropic.com/en/docs/build-with-claude/vision" target="_blank">docs.anthropic.com/en/docs/build-with-claude/vision</a> — precios actualizados julio 2026.</p>
+
+<table>
+<thead>
+<tr>
+  <th>Tipo de contenido</th>
+  <th>Tokens típicos</th>
+  <th style="color:var(--green)">Haiku 4.5<br><small>$1/$5 MTok</small></th>
+  <th style="color:var(--blue)">Sonnet 5*<br><small>$2/$10 MTok</small></th>
+  <th style="color:var(--purple)">Opus 4.8<br><small>$5/$25 MTok</small></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Texto — email (200 palabras)</strong></td>
+  <td>~260 in / ~150 out</td>
+  <td style="color:var(--green)">$0.00101</td>
+  <td style="color:var(--blue)">$0.00202</td>
+  <td style="color:var(--purple)">$0.00505</td>
+</tr>
+<tr>
+  <td><strong>Texto — informe 10 págs (5K palabras)</strong></td>
+  <td>~6,500 in / ~1,000 out</td>
+  <td style="color:var(--green)">$0.0115</td>
+  <td style="color:var(--blue)">$0.0230</td>
+  <td style="color:var(--purple)">$0.0575</td>
+</tr>
+<tr>
+  <td><strong>PDF nativo — 10 páginas</strong></td>
+  <td>~20,000–45,000 in</td>
+  <td style="color:var(--green)">$0.020–$0.045</td>
+  <td style="color:var(--blue)">$0.040–$0.090</td>
+  <td style="color:var(--purple)">$0.100–$0.225</td>
+</tr>
+<tr>
+  <td><strong>PDF como Markdown — 10 páginas</strong></td>
+  <td>~3,000–5,000 in</td>
+  <td style="color:var(--green)">$0.003–$0.005</td>
+  <td style="color:var(--blue)">$0.006–$0.010</td>
+  <td style="color:var(--purple)">$0.015–$0.025</td>
+</tr>
+<tr>
+  <td><strong>Imagen pequeña (200×200 px)</strong></td>
+  <td>~54 in</td>
+  <td style="color:var(--green)">$0.000054</td>
+  <td style="color:var(--blue)">$0.000108</td>
+  <td style="color:var(--purple)">$0.00027</td>
+</tr>
+<tr>
+  <td><strong>Imagen media (1000×1000 px)</strong></td>
+  <td>~1,334 in</td>
+  <td style="color:var(--green)">$0.0013</td>
+  <td style="color:var(--blue)">$0.0027</td>
+  <td style="color:var(--purple)">$0.0067</td>
+</tr>
+<tr>
+  <td><strong>Imagen grande (1092×1092 px, max 1:1)</strong></td>
+  <td>~1,590 in</td>
+  <td style="color:var(--green)">$0.0016</td>
+  <td style="color:var(--blue)">$0.0032</td>
+  <td style="color:var(--purple)">$0.0080</td>
+</tr>
+<tr>
+  <td><strong>CSV — 1,000 filas × 10 columnas</strong></td>
+  <td>~8,000–15,000 in</td>
+  <td style="color:var(--green)">$0.008–$0.015</td>
+  <td style="color:var(--blue)">$0.016–$0.030</td>
+  <td style="color:var(--purple)">$0.040–$0.075</td>
+</tr>
+<tr>
+  <td><strong>Código fuente — 500 líneas</strong></td>
+  <td>~2,500–4,000 in</td>
+  <td style="color:var(--green)">$0.0025–$0.004</td>
+  <td style="color:var(--blue)">$0.005–$0.008</td>
+  <td style="color:var(--purple)">$0.0125–$0.020</td>
+</tr>
+<tr style="background:rgba(212,145,94,.05)">
+  <td><strong>Sesión agéntica típica (1h)</strong></td>
+  <td>~50K in / ~15K out</td>
+  <td style="color:var(--green)">$0.125</td>
+  <td style="color:var(--blue)">$0.250</td>
+  <td style="color:var(--purple)">$0.625</td>
+</tr>
+</tbody>
+</table>
+<p style="font-size:12px;color:var(--text-muted);margin-top:6px">* Sonnet 5 en precio introductorio hasta agosto 31, 2026. Desde sep 1 sube a $3/$15 MTok. Audio no disponible en API directa de Claude — se procesa mediante transcripción previa. Los valores son estimados; el consumo real varía según el contenido.</p>
+
+<h3>Precios de suscripción vs. API</h3>
+<div class="card card-accent">
+<table>
+<thead><tr><th>Plan</th><th>Costo mensual</th><th>Acceso</th><th>Límite</th></tr></thead>
+<tbody>
+<tr><td><strong>Free</strong></td><td>$0</td><td>Sonnet 4.6 limitado</td><td>Cuota diaria baja</td></tr>
+<tr><td><strong>Pro</strong></td><td>$20 USD</td><td>Todos los modelos</td><td>~45 mensajes/5h con Opus</td></tr>
+<tr><td><strong>Max</strong></td><td>$100 USD</td><td>Todos los modelos + prioridad</td><td>5× más que Pro</td></tr>
+<tr><td><strong>Team</strong></td><td>$30 por usuario</td><td>Todo Pro + colaboración</td><td>Por usuario</td></tr>
+<tr><td><strong>Enterprise</strong></td><td>Contrato</td><td>Todo + seguridad avanzada</td><td>Personalizado</td></tr>
+<tr><td><strong>API</strong></td><td>Pay-as-you-go</td><td>Todos los modelos</td><td>Sin límite de mensajes</td></tr>
+</tbody>
+</table>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px">En planes de suscripción (Free/Pro/Max) no pagas por token directamente — pagas una cuota mensual fija. Pero el consumo de tokens sí afecta cuántos mensajes puedes enviar antes de llegar al límite de la ventana de 5 horas.</p>
+</div>
+
+<h3>Descuentos y estrategias de ahorro (API)</h3>
+<table>
+<thead><tr><th>Estrategia</th><th>Ahorro</th><th>Cuándo usarla</th></tr></thead>
+<tbody>
+<tr><td><strong>Batch API</strong></td><td>50% en todos los modelos</td><td>Tareas que no necesitan respuesta inmediata (reportes nocturnos, clasificación masiva)</td></tr>
+<tr><td><strong>Prompt caching (5 min)</strong></td><td>90% en tokens de entrada cacheados</td><td>Cuando repites el mismo system prompt o documentos largos en múltiples llamadas</td></tr>
+<tr><td><strong>Convertir PDF a Markdown</strong></td><td>hasta 90% por documento</td><td>Siempre que el PDF sea de texto, no de imagen</td></tr>
+<tr><td><strong>Usar Haiku para tareas simples</strong></td><td>5× vs Sonnet, 25× vs Opus</td><td>Clasificación, extracción, respuestas cortas y repetitivas</td></tr>
+<tr><td><strong>Redimensionar imágenes</strong></td><td>hasta 10× vs imagen grande</td><td>Cuando solo necesitas análisis conceptual, no detalle de alta resolución</td></tr>
+</tbody>
+</table>
+
+<details>
+<summary>🎯 Ejercicio: Calcula el costo de tu caso de uso real</summary>
+<div>
+<p>Usa esta fórmula para estimar tu gasto mensual:</p>
+<pre>Costo = ((tokens_entrada / 1,000,000) × precio_entrada)
+      + ((tokens_salida / 1,000,000) × precio_salida)
+
+Ejemplo: 100 análisis de PDF de 10 págs con Sonnet 5:
+- Entrada: 100 × 25,000 tokens = 2,500,000 tokens → $5.00
+- Salida:  100 × 1,000 tokens  =   100,000 tokens → $1.00
+- Total: ~$6.00 por 100 análisis</pre>
+<p style="font-size:13px;color:var(--text-dim)">Con caching del system prompt (90% descuento en entrada repetida): el costo bajaría a ~$1.50. Con Batch API encima (50% descuento): ~$0.75. Estas estrategias combinadas pueden reducir el costo hasta 95%.</p>
+</div>
+</details>
 </section>
 
 <!-- ============================================ -->
@@ -1919,22 +2295,84 @@ Cultura: [formal/startup/híbrida]
 <section id="proyectos">
 <h2>Proyectos en Claude.ai</h2>
 
-<p>Un Proyecto es un espacio de trabajo dedicado que agrupa conversaciones, archivos e instrucciones sobre un mismo tema. Piénsalo como un escritorio separado para cada trabajo — en vez de un escritorio desordenado para todo.</p>
+<p>Un Proyecto es un espacio de trabajo dedicado que agrupa conversaciones, archivos e instrucciones sobre un mismo tema. Piénsalo como contratar a un empleado que, en vez de olvidar todo cada día, llega con su briefing leído, los documentos de referencia en la mano, y sabe exactamente cómo quieres que trabaje contigo.</p>
 
 <h3>¿Por qué usar Proyectos?</h3>
-<p>Sin Proyectos, cada chat empieza desde cero: tienes que re-explicar quién eres, qué estás haciendo y subir archivos cada vez. Con Proyectos, Claude recuerda el contexto automaticamente en cada conversación nueva dentro del proyecto.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="18" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">Sin Proyecto vs. Con Proyecto</text>
+
+  <!-- SIN proyecto -->
+  <rect x="20" y="35" width="300" height="120" rx="8" fill="#1a1a1a" stroke="#e57373"/>
+  <text x="170" y="56" text-anchor="middle" fill="#e57373" font-family="DM Sans" font-size="12" font-weight="700">❌ Sin Proyecto</text>
+  <text x="35" y="76" fill="#999" font-family="DM Sans" font-size="10">Chat 1: "Soy Juan, trabajo en construcción..."</text>
+  <text x="35" y="92" fill="#999" font-family="DM Sans" font-size="10">Chat 2: "Soy Juan, trabajo en construcción..."</text>
+  <text x="35" y="108" fill="#999" font-family="DM Sans" font-size="10">Chat 3: "Soy Juan, trabajo en construcción..."</text>
+  <text x="35" y="124" fill="#e57373" font-family="DM Sans" font-size="10">→ Subes los mismos archivos cada vez</text>
+  <text x="35" y="140" fill="#e57373" font-family="DM Sans" font-size="10">→ Re-explicas el contexto en cada sesión</text>
+
+  <!-- CON proyecto -->
+  <rect x="380" y="35" width="300" height="120" rx="8" fill="#1a1a1a" stroke="#6fbf73"/>
+  <text x="530" y="56" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="12" font-weight="700">✅ Con Proyecto</text>
+  <text x="395" y="76" fill="#999" font-family="DM Sans" font-size="10">Chat 1: "Analiza las ventas de enero"</text>
+  <text x="395" y="92" fill="#999" font-family="DM Sans" font-size="10">Chat 2: "Redacta el informe del trimestre"</text>
+  <text x="395" y="108" fill="#999" font-family="DM Sans" font-size="10">Chat 3: "Prepara la presentación"</text>
+  <text x="395" y="124" fill="#6fbf73" font-family="DM Sans" font-size="10">→ Archivos disponibles siempre</text>
+  <text x="395" y="140" fill="#6fbf73" font-family="DM Sans" font-size="10">→ Claude ya sabe quién eres y cómo trabajar</text>
+</svg>
+</div>
+
+<h3>Los tres bloques de un Proyecto</h3>
+<p>Al abrir o crear un proyecto verás exactamente lo que muestra la imagen: tres secciones. Cada una tiene un rol muy distinto y es igual de importante.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">Los 3 bloques de un Proyecto — lo que ves en la imagen</text>
+
+  <!-- Block 1: Instrucciones -->
+  <rect x="30" y="38" width="640" height="62" rx="8" fill="#242424" stroke="#d4915e" stroke-width="2"/>
+  <text x="55" y="60" fill="#d4915e" font-family="DM Sans" font-size="12" font-weight="700">📋 INSTRUCCIONES  (+)</text>
+  <text x="55" y="78" fill="#999" font-family="DM Sans" font-size="11">"Agregar instrucciones para personalizar las respuestas de Claude"</text>
+  <text x="55" y="92" fill="#666" font-family="DM Sans" font-size="10">→ Reglas de comportamiento permanentes · Le dice CÓMO trabajar · Se lee en cada chat</text>
+
+  <!-- Block 2: Memoria -->
+  <rect x="30" y="112" width="640" height="62" rx="8" fill="#1a1a1a" stroke="#b39ddb"/>
+  <text x="55" y="134" fill="#b39ddb" font-family="DM Sans" font-size="12" font-weight="700">🧠 MEMORIA  🔒 Solo tú</text>
+  <text x="55" y="152" fill="#999" font-family="DM Sans" font-size="11">"La memoria del proyecto se mostrará aquí después de algunos chats"</text>
+  <text x="55" y="166" fill="#666" font-family="DM Sans" font-size="10">→ Se genera automáticamente · Claude extrae patrones de tus chats · Solo tú la puedes ver</text>
+
+  <!-- Block 3: Contexto -->
+  <rect x="30" y="186" width="640" height="62" rx="8" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="55" y="208" fill="#64b5f6" font-family="DM Sans" font-size="12" font-weight="700">📂 CONTEXTO  (+)</text>
+  <text x="55" y="226" fill="#999" font-family="DM Sans" font-size="11">"Agrega PDF, documentos u otro texto para consultar en este proyecto"</text>
+  <text x="55" y="240" fill="#666" font-family="DM Sans" font-size="10">→ Tus documentos de referencia · Claude los consulta en cada chat · Usa tokens de contexto</text>
+</svg>
+</div>
 
 <h3>Cómo crear un Proyecto</h3>
 <ol class="steps">
-  <li>En claude.ai, haz clic en <strong>"Nuevo Proyecto"</strong> en la barra lateral.</li>
-  <li>Dale un nombre descriptivo (ej: "Análisis Ventas Q3 2026").</li>
-  <li>Escribe las <strong>Instrucciones del proyecto</strong> — las reglas que Claude seguirá en CADA chat de ese proyecto.</li>
-  <li>Sube <strong>archivos de referencia</strong> — documentos que Claude podrá consultar en cualquier conversación.</li>
-  <li>Crea conversaciones dentro del proyecto. Cada una hereda las instrucciones y tiene acceso a los archivos.</li>
+  <li>En claude.ai, haz clic en <strong>"Proyectos"</strong> en la barra lateral izquierda, luego en <strong>"Nuevo Proyecto"</strong>.</li>
+  <li>Dale un nombre descriptivo y específico. No "Trabajo" — sí "Análisis Ventas Plock Q3 2026".</li>
+  <li>Completa las <strong>Instrucciones</strong> (sección detallada más abajo).</li>
+  <li>Sube documentos en <strong>Contexto</strong> — los archivos de referencia que Claude necesita.</li>
+  <li>Crea conversaciones dentro del proyecto. Cada una hereda automáticamente todo lo anterior.</li>
 </ol>
 
-<div class="warn-box">
-<strong>Límite importante:</strong> Los archivos del proyecto consumen tokens de la ventana de contexto. Si subes demasiados archivos grandes, dejas menos espacio para la conversación. Prioriza documentos relevantes y concisos.
+<div class="tip-box">
+<strong>¿Cuántos proyectos necesito?</strong> Un proyecto por área de trabajo estable. Ejemplos: "Ventas Green Solutions", "Guía Claude equipo", "Análisis datos GIS", "Agencia Marketing". No crees uno por tarea — crea uno por contexto que se repite.
+</div>
+
+<h3>Qué poner en cada bloque — resumen rápido</h3>
+<div class="card">
+<table>
+<thead><tr><th>Bloque</th><th>Qué va ahí</th><th>Qué NO va ahí</th></tr></thead>
+<tbody>
+<tr><td><strong>Instrucciones</strong></td><td>Quién eres, cómo quieres que trabaje Claude, reglas del proyecto, qué NO hacer, ejemplos de salida</td><td>Los documentos de referencia ni los datos del proyecto</td></tr>
+<tr><td><strong>Memoria</strong></td><td>Se llena automáticamente — no necesitas hacer nada</td><td>No puedes escribir aquí directamente</td></tr>
+<tr><td><strong>Contexto</strong></td><td>PDFs, documentos Word, hojas de cálculo, textos que Claude necesita consultar</td><td>Las instrucciones de comportamiento ni el historial de chats</td></tr>
+</tbody>
+</table>
 </div>
 </section>
 
@@ -1942,91 +2380,297 @@ Cultura: [formal/startup/híbrida]
 <!-- INSTRUCCIONES DE PROYECTO -->
 <!-- ============================================ -->
 <section id="instrucciones">
-<h2>Cómo escribir instrucciones de proyecto</h2>
+<h2>Instrucciones del Proyecto — el bloque más importante</h2>
 
-<p>Las instrucciones de proyecto son el factor que más impacto tiene en la calidad de tus resultados. Dedica 10 minutos a escribirlas bien y cada sesión posterior será dramáticamente más productiva.</p>
+<p>Las Instrucciones son el "briefing permanente" de Claude para este proyecto. Se leen automáticamente al inicio de <strong>cada conversación nueva</strong> dentro del proyecto. Son la diferencia entre un asistente que entiende tu trabajo desde el minuto uno y uno que tienes que entrenar de cero cada vez.</p>
 
-<h3>Plantilla recomendada</h3>
-<pre>## Contexto del Proyecto
-[Qué es este proyecto y para qué sirve]
+<div class="diagram-container">
+<svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <defs><marker id="arrInst" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#d4915e"/></marker></defs>
+  <text x="350" y="18" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="13">Las instrucciones se cargan automáticamente en cada chat del proyecto</text>
 
-## Stack / Herramientas
-[Tecnologías, versiones, herramientas involucradas]
+  <rect x="20" y="38" width="130" height="70" rx="8" fill="#242424" stroke="#d4915e" stroke-width="2"/>
+  <text x="85" y="62" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="10" font-weight="700">📋 Instrucciones</text>
+  <text x="85" y="77" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Escritas UNA vez</text>
+  <text x="85" y="91" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">en el proyecto</text>
 
-## Reglas de estilo
+  <line x1="155" y1="73" x2="185" y2="73" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrInst)"/>
+
+  <rect x="190" y="38" width="115" height="70" rx="6" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="247" y="75" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="9">Chat lunes</text>
+  <line x1="310" y1="73" x2="330" y2="73" stroke="#d4915e" stroke-width="1" marker-end="url(#arrInst)"/>
+
+  <rect x="335" y="38" width="115" height="70" rx="6" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="392" y="75" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="9">Chat miércoles</text>
+  <line x1="455" y1="73" x2="475" y2="73" stroke="#d4915e" stroke-width="1" marker-end="url(#arrInst)"/>
+
+  <rect x="480" y="38" width="115" height="70" rx="6" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="537" y="75" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="9">Chat viernes</text>
+
+  <text x="350" y="118" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="10" font-weight="600">Cada chat las hereda automáticamente — Claude ya sabe cómo trabajar desde el primer mensaje</text>
+</svg>
+</div>
+
+<h3>¿Qué tan importantes son? Muy.</h3>
+<div class="card card-accent">
+<p style="color:var(--text-dim);margin-bottom:0">Las instrucciones vacías o mal escritas son la causa #1 de resultados mediocres en proyectos. Si Claude da respuestas genéricas, usa el formato equivocado, o repite errores — la solución casi siempre está en mejorar las instrucciones, no en escribir prompts más largos en cada chat.</p>
+</div>
+
+<h3>Qué incluir — los 6 componentes clave</h3>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="18" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="13">Los 6 componentes de unas buenas instrucciones</text>
+
+  <rect x="20" y="35" width="205" height="75" rx="8" fill="#1a1a1a" stroke="#d4915e"/>
+  <text x="40" y="57" fill="#d4915e" font-family="DM Sans" font-size="11" font-weight="700">1. QUIÉN ERES</text>
+  <text x="40" y="74" fill="#999" font-family="DM Sans" font-size="10">Tu nombre, rol, empresa,</text>
+  <text x="40" y="89" fill="#999" font-family="DM Sans" font-size="10">sector. El contexto humano.</text>
+
+  <rect x="247" y="35" width="205" height="75" rx="8" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="267" y="57" fill="#64b5f6" font-family="DM Sans" font-size="11" font-weight="700">2. QUÉ ES EL PROYECTO</text>
+  <text x="267" y="74" fill="#999" font-family="DM Sans" font-size="10">Objetivo, audiencia final,</text>
+  <text x="267" y="89" fill="#999" font-family="DM Sans" font-size="10">para qué sirve el trabajo.</text>
+
+  <rect x="474" y="35" width="205" height="75" rx="8" fill="#1a1a1a" stroke="#6fbf73"/>
+  <text x="494" y="57" fill="#6fbf73" font-family="DM Sans" font-size="11" font-weight="700">3. CÓMO TRABAJAR</text>
+  <text x="494" y="74" fill="#999" font-family="DM Sans" font-size="10">Idioma, tono, formato</text>
+  <text x="494" y="89" fill="#999" font-family="DM Sans" font-size="10">preferido, nivel de detalle.</text>
+
+  <rect x="20" y="130" width="205" height="75" rx="8" fill="#1a1a1a" stroke="#ffd54f"/>
+  <text x="40" y="152" fill="#ffd54f" font-family="DM Sans" font-size="11" font-weight="700">4. HERRAMIENTAS / STACK</text>
+  <text x="40" y="169" fill="#999" font-family="DM Sans" font-size="10">Software, versiones, APIs,</text>
+  <text x="40" y="184" fill="#999" font-family="DM Sans" font-size="10">convenciones técnicas.</text>
+
+  <rect x="247" y="130" width="205" height="75" rx="8" fill="#1a1a1a" stroke="#e57373"/>
+  <text x="267" y="152" fill="#e57373" font-family="DM Sans" font-size="11" font-weight="700">5. LO QUE NO DEBES HACER</text>
+  <text x="267" y="169" fill="#999" font-family="DM Sans" font-size="10">Errores a evitar, anti-patrones,</text>
+  <text x="267" y="184" fill="#999" font-family="DM Sans" font-size="10">restricciones específicas.</text>
+
+  <rect x="474" y="130" width="205" height="75" rx="8" fill="#1a1a1a" stroke="#b39ddb"/>
+  <text x="494" y="152" fill="#b39ddb" font-family="DM Sans" font-size="11" font-weight="700">6. EJEMPLO DE SALIDA</text>
+  <text x="494" y="169" fill="#999" font-family="DM Sans" font-size="10">Un ejemplo real del resultado</text>
+  <text x="494" y="184" fill="#999" font-family="DM Sans" font-size="10">que esperas. Vale mil palabras.</text>
+</svg>
+</div>
+
+<h3>Plantilla lista para usar</h3>
+<pre>## Quién soy
+[Tu nombre], [cargo] en [empresa/área].
+Sector: [sector]. Ciudad: [ciudad].
+
+## Qué es este proyecto
+[Describe en 2-3 líneas qué hace este proyecto y para qué sirve.
+Incluye la audiencia final si aplica.]
+
+## Cómo quiero que trabajes
+- Idioma: siempre español
+- Tono: [profesional / directo / técnico / accesible]
+- Formato preferido: [tablas / listas / párrafos / código]
+- Nivel de detalle: [conciso / completo / con ejemplos]
+- Si no estás seguro de algo, pregúntame
+
+## Herramientas y stack (si aplica)
+- [Software o tecnologías del proyecto]
+- [Versiones relevantes]
 - [Convenciones de nomenclatura]
-- [Formatos preferidos]
-- [Idioma y tono]
 
-## Lo que NO debes hacer
-- [Anti-patrones específicos]
-- [Errores a evitar]
+## NO hacer en este proyecto
+- [Error frecuente 1]
+- [Error frecuente 2]
+- [Restricción específica]
 
-## Ejemplos de salida esperada
-[Al menos un ejemplo del resultado ideal]
+## Ejemplo de salida esperada
+[Pega aquí un ejemplo real del tipo de resultado que quieres]
 
-Instrucciones actualizadas: [mes y año]</pre>
+Actualizado: [mes año]</pre>
 
-<h3>Ejemplo real</h3>
+<h3>Instrucciones para roles no técnicos</h3>
+<p>La plantilla anterior tiene sección de "Stack" pensada para desarrollo. Si tu proyecto es comercial, de marketing o de gestión, adapta así:</p>
+
 <details>
-<summary>Proyecto: Dashboard de ventas en React</summary>
+<summary>Ejemplo: Proyecto "Ventas Green Solutions"</summary>
 <div>
-<pre>## Contexto
-Dashboard interno de ventas para la empresa XYZ.
-Muestra métricas de ventas mensuales, por producto y por región.
+<pre>## Quién soy
+Juan, Director Comercial y de Marketing en Green Solutions.
+Fabricamos bloques Plock para construcción. Base en Cali, Colombia.
+Clientes: constructoras, ferreterías, distribuidores en el suroccidente.
 
-## Stack
-- React 18 + TypeScript strict mode
-- Tailwind CSS (sin CSS custom)
-- Recharts para gráficos
-- Datos vienen de API REST en /api/v2/
+## Qué es este proyecto
+Todo lo relacionado con ventas, propuestas comerciales, seguimiento
+de clientes y estrategia comercial de Green Solutions.
+Audiencia de mis documentos: clientes constructores y gerentes.
 
-## Reglas
-- Componentes funcionales con hooks, nunca clases
-- Nombres de archivos en kebab-case
-- Un componente por archivo
-- Comentarios en español
-- Tests con Vitest para toda lógica de negocio
+## Cómo quiero que trabajes
+- Siempre en español colombiano, formal pero cercano
+- Formato preferido: tablas cuando hay datos, bullet points para listas
+- Cifras siempre en pesos colombianos (COP) o USD según el contexto
+- Documentos comerciales: incluye siempre propuesta de valor concreta
+- Sé directo, sin rodeos ni frases de relleno
+
+## Términos del negocio que debes conocer
+- Plock: nuestro producto principal (bloques de construcción)
+- VIS: Vivienda de Interés Social, segmento importante
+- m²: unidad de medida clave en nuestras cotizaciones
+- Nuestros competidores principales: Eternit, Corona, Ladrillera del Valle
 
 ## NO hacer
-- No usar any en TypeScript
-- No instalar librerías nuevas sin mi aprobación
-- No crear componentes de más de 150 líneas
+- No inventes precios ni especificaciones técnicas de Plock
+- No uses lenguaje muy técnico de ingeniería con clientes no-técnicos
+- No hagas promesas de entrega sin que yo confirme disponibilidad
 
-Actualizado: mayo 2026</pre>
+## Ejemplo de salida esperada
+Cuando pida una propuesta comercial, debe tener:
+- Saludo personalizado con nombre del cliente
+- Resumen del problema que resolvemos
+- Tabla de productos con cantidades, precio unitario y total
+- Beneficios específicos para su proyecto
+- Llamado a la acción claro
+
+Actualizado: julio 2026</pre>
 </div>
 </details>
 
 <details>
-<summary>Proyecto: Análisis de datos GIS</summary>
+<summary>Ejemplo: Proyecto "Guía Claude — Equipo"</summary>
 <div>
-<pre>## Contexto
-Proyecto de análisis urbano para Santiago de Cali, Colombia.
-Trabajo con capas geoespaciales: uso de suelo, servicios públicos,
-divisiones administrativas.
+<pre>## Qué es este proyecto
+Creación y mantenimiento de la guía interna de Claude para el equipo
+de Green Solutions. Incluye documentación, tutoriales y actualizaciones.
 
-## Herramientas
-- Python 3.12 + GeoPandas + Folium
-- Datos en formato GeoJSON y Shapefile
-- Visualización con Leaflet.js
-
-## Reglas
-- Coordenadas en EPSG:4326 (WGS84)
-- Nombres de columnas en snake_case
-- Mapas interactivos con popup de información
-- Paletas de color accesibles (daltonismo-friendly)
+## Cómo quiero que trabajes
+- Español claro, sin tecnicismos innecesarios
+- Audiencia: compañeros sin experiencia previa en IA
+- Usa analogías cotidianas para explicar conceptos técnicos
+- Formato: HTML con SVGs para los diagramas
+- Cada sección debe tener al menos un ejemplo práctico
 
 ## NO hacer
-- No asumir que sé usar QGIS avanzado
-- No generar archivos mayores a 50MB
-- Explicar cada transformación geoespacial
+- No uses jerga de programación sin explicarla
+- No asumas conocimiento previo de IA o LLMs
+- No generes código sin comentarios en español
 
-Actualizado: mayo 2026</pre>
+Actualizado: julio 2026</pre>
+</div>
+</details>
+
+<details>
+<summary>Ejemplo: Proyecto "Análisis de datos y reportes"</summary>
+<div>
+<pre>## Quién soy
+Analista en área comercial. Trabajo con datos de ventas, inventarios
+y desempeño de distribuidores.
+
+## Qué es este proyecto
+Análisis de datos del negocio: ventas por región, rotación de inventario,
+desempeño de vendedores, comparativos mensuales.
+
+## Cómo quiero que trabajes
+- Prioriza visualizaciones: gráficos y tablas antes que párrafos
+- Siempre incluye el período analizado y la fuente de los datos
+- Redondea cifras a 2 decimales en tablas, sin decimales en titulares
+- Los colores de los gráficos: naranja (#d4915e) para positivo, rojo para negativo
+
+## Herramientas
+- Excel / Google Sheets para tablas
+- Python con pandas y matplotlib para análisis complejos
+- Los archivos de datos están en formato CSV con separador punto y coma (;)
+
+## NO hacer
+- No inventes tendencias que no estén en los datos
+- No uses promedios cuando la mediana es más representativa (outliers)
+- No generes gráficos de pie para más de 5 categorías
+
+Actualizado: julio 2026</pre>
+</div>
+</details>
+
+<h3>El bloque Memoria — qué es y cómo funciona</h3>
+
+<div class="card card-accent">
+<p style="color:var(--text-dim);margin-bottom:8px">La Memoria del proyecto aparece debajo de las Instrucciones. <strong>No puedes escribir en ella directamente</strong> — Claude la llena automáticamente después de varios chats, extrayendo patrones de tus conversaciones: preferencias que repites, decisiones que tomas, correcciones que haces.</p>
+<p style="color:var(--text-dim);margin-bottom:0">El candado "🔒 Solo tú" significa que la memoria es privada — ni otros miembros del equipo que compartas el proyecto ni nadie más la ve. Es tu capa de personalización invisible.</p>
+</div>
+
+<table>
+<thead><tr><th>La memoria extrae automáticamente...</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td>Correcciones que repites</td><td>"Varias veces has pedido formato tabla — Claude lo aplica de ahora en adelante"</td></tr>
+<tr><td>Preferencias de estilo</td><td>"Prefieres resúmenes en 3 puntos, no párrafos"</td></tr>
+<tr><td>Decisiones del proyecto</td><td>"Acordaste usar Python 3.12 en este proyecto"</td></tr>
+<tr><td>Contexto que das frecuentemente</td><td>"Mencionas a menudo que el cliente principal es constructora XYZ"</td></tr>
+</tbody>
+</table>
+
+<div class="tip-box">
+<strong>La memoria complementa las instrucciones, no las reemplaza.</strong> Las instrucciones son lo que escribes conscientemente desde el inicio. La memoria es lo que Claude aprende observando cómo trabajas. Las dos funcionan juntas. No esperes a que la memoria "aprenda" algo importante — si es crítico, ponlo en las instrucciones desde el principio.
+</div>
+
+<h3>El bloque Contexto — tus documentos de referencia</h3>
+<p>El Contexto es donde subes los archivos que Claude debe poder consultar en cualquier momento dentro del proyecto. Aparece como "Agrega PDF, documentos u otro texto para consultar en este proyecto."</p>
+
+<table>
+<thead><tr><th>Tipo de documento</th><th>Ejemplo</th><th>Formato recomendado</th></tr></thead>
+<tbody>
+<tr><td>Documentos de referencia fijos</td><td>Catálogo de productos, lista de precios, brochure</td><td>PDF o Markdown</td></tr>
+<tr><td>Datos del negocio</td><td>Histórico de ventas, inventario actual</td><td>CSV o Markdown</td></tr>
+<tr><td>Guías de estilo</td><td>Manual de marca, guía de comunicación</td><td>PDF o Markdown</td></tr>
+<tr><td>Contratos o plantillas</td><td>Contrato estándar de venta, propuesta tipo</td><td>PDF o Word</td></tr>
+<tr><td>Documentación técnica</td><td>Especificaciones del producto, fichas técnicas</td><td>PDF o Markdown</td></tr>
+</tbody>
+</table>
+
+<div class="warn-box">
+<strong>Los archivos del Contexto consumen tokens.</strong> Cada archivo que subes ocupa espacio en la ventana de contexto de cada chat. Sube solo lo que Claude necesita consultar activamente — no un archivo de 200 páginas cuando solo usa 10. Si tienes muchos documentos, conviértelos a Markdown primero (sección "PDF vs Markdown" en esta guía) para ahorrar hasta 90% de tokens.
+</div>
+
+<h3>Qué subir y qué no subir al Contexto</h3>
+<div class="card">
+<table>
+<thead><tr><th>✅ Subir al Contexto</th><th>❌ No subir</th></tr></thead>
+<tbody>
+<tr><td>Documentos que Claude debe consultar en cada chat</td><td>Archivos que solo usas una vez — súbelos al chat directamente</td></tr>
+<tr><td>Referencias estables (catálogo, precios, specs)</td><td>Documentos que cambian frecuentemente — mejor referenciarlos</td></tr>
+<tr><td>Ejemplos del resultado esperado</td><td>Archivos enormes con poco contenido útil (PDFs escaneados)</td></tr>
+<tr><td>Glosario de términos del proyecto</td><td>Datos confidenciales que no quieres que ninguna IA procese</td></tr>
+</tbody>
+</table>
+</div>
+
+<details>
+<summary>🎯 Ejercicio: Crea tu primer Proyecto completo (20 minutos)</summary>
+<div>
+<ol class="steps">
+  <li>Elige un área de trabajo real donde uses Claude frecuentemente.</li>
+  <li>Ve a claude.ai → <strong>Proyectos → Nuevo Proyecto</strong>.</li>
+  <li>Nómbralo específicamente: "Ventas [Tu empresa]" o "Análisis [Área]".</li>
+  <li>Haz clic en <strong>Instrucciones (+)</strong> y usa la plantilla de esta sección. Tarda 10 minutos hacerlo bien.</li>
+  <li>Busca 1-2 documentos de referencia que usas constantemente. Conviértelos a Markdown si son PDFs largos y súbelos en <strong>Contexto (+)</strong>.</li>
+  <li>Abre un chat dentro del proyecto y escribe solo: <code>"¿Qué sabes sobre este proyecto?"</code> — Claude debería responder con todo el contexto que configuraste.</li>
+  <li>Si algo falta o está mal, vuelve a las Instrucciones y corrígelo antes de seguir.</li>
+</ol>
+<div class="success-box">
+<strong>Señal de que lo hiciste bien:</strong> Puedes abrir un chat nuevo al día siguiente y Claude ya sabe quién eres, qué estás haciendo y cómo quieres que trabaje — sin que digas nada.
+</div>
+</div>
+</details>
+
+<details>
+<summary>🎯 Ejercicio: Prueba la calidad de tus instrucciones</summary>
+<div>
+<p>Después de escribir las instrucciones, usa este checklist en un chat nuevo:</p>
+<ol class="steps">
+  <li>Escribe: <code>"¿Quién soy y qué hace este proyecto?"</code> — debe responder correctamente.</li>
+  <li>Escribe: <code>"Redacta un email de prueba"</code> — debe usar el tono y formato que pediste.</li>
+  <li>Escribe algo que pusiste en "NO hacer" — debe negarse o advertirte.</li>
+  <li>Pide algo en el formato de tu ejemplo de salida — debe parecerse.</li>
+</ol>
+<p style="font-size:13px;color:var(--text-dim)">Si alguno falla, actualiza las instrucciones hasta que pase los cuatro. Ese es el estándar mínimo de unas buenas instrucciones de proyecto.</p>
 </div>
 </details>
 
 <div class="tip-box">
-<strong>Iterar es clave:</strong> Después de 3-5 conversaciones en el proyecto, notarás patrones: Claude comete el mismo error, o pide contexto que podrías haber incluido. Actualiza las instrucciones cada vez. Este hábito se acumula rápidamente.
+<strong>Iterar es clave:</strong> Después de 3-5 conversaciones en el proyecto, notarás patrones: Claude comete el mismo error, o pide contexto que podrías haber incluido. Cada vez que pase, actualiza las instrucciones con una regla nueva. Este hábito se acumula: después de un mes, Claude casi no comete errores en tu proyecto.
 </div>
 </section>
 
@@ -3639,6 +4283,788 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
 </section>
 
 <!-- ============================================ -->
+<!-- GITHUB -->
+<!-- ============================================ -->
+<section id="github">
+<h2>GitHub: repositorios, colaboración y publicación</h2>
+
+<p><strong>GitHub</strong> es la plataforma donde vive el código y los proyectos del mundo. No es solo para programadores — es donde se publican guías como esta, se instalan skills, se colabora en documentos, y se gestiona cualquier proyecto que necesite versiones e historial. Con tu cuenta activa ya puedes usarlo para todo lo que aparece en esta guía.</p>
+
+<div class="card card-accent">
+<h3 style="margin-top:0">Git vs. GitHub — no es lo mismo</h3>
+<table style="margin-bottom:0">
+<thead><tr><th>Git</th><th>GitHub</th></tr></thead>
+<tbody>
+<tr><td>Programa que se instala en tu computadora</td><td>Sitio web donde guardas tus repos de Git en la nube</td></tr>
+<tr><td>Rastrea los cambios de archivos localmente</td><td>Permite compartir, colaborar y publicar proyectos</td></tr>
+<tr><td>Funciona sin internet</td><td>Requiere internet</td></tr>
+<tr><td>Se usa desde la terminal</td><td>Tiene interfaz web visual + app de escritorio</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <defs><marker id="arrGH" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#d4915e"/></marker></defs>
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">El flujo básico de trabajo con Git y GitHub</text>
+
+  <rect x="20" y="48" width="120" height="50" rx="8" fill="#1a1a1a" stroke="#6fbf73"/>
+  <text x="80" y="70" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="11" font-weight="600">Tu computadora</text>
+  <text x="80" y="86" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Archivos locales</text>
+
+  <line x1="145" y1="73" x2="175" y2="73" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrGH)"/>
+  <text x="160" y="65" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">git add</text>
+  <text x="160" y="84" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">git commit</text>
+
+  <rect x="180" y="48" width="120" height="50" rx="8" fill="#1a1a1a" stroke="#ffd54f"/>
+  <text x="240" y="70" text-anchor="middle" fill="#ffd54f" font-family="DM Sans" font-size="11" font-weight="600">Área de staging</text>
+  <text x="240" y="86" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Cambios preparados</text>
+
+  <line x1="305" y1="73" x2="335" y2="73" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrGH)"/>
+  <text x="320" y="65" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">git push</text>
+  <text x="320" y="84" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">↑ sube</text>
+
+  <rect x="340" y="38" width="160" height="70" rx="8" fill="#242424" stroke="#d4915e" stroke-width="2"/>
+  <text x="420" y="65" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="16">GitHub</text>
+  <text x="420" y="83" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Repositorio remoto</text>
+  <text x="420" y="98" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="9">Accesible desde cualquier lugar</text>
+
+  <line x1="505" y1="73" x2="535" y2="73" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrGH)"/>
+  <text x="520" y="65" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">Otros</text>
+  <text x="520" y="84" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">colaboran</text>
+
+  <rect x="540" y="48" width="140" height="50" rx="8" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="610" y="70" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="11" font-weight="600">GitHub Pages</text>
+  <text x="610" y="86" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Tu guía publicada online</text>
+
+  <!-- Pull arrow back -->
+  <path d="M420,110 Q420,145 240,145 Q160,145 80,125" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="4" marker-end="url(#arrGH)"/>
+  <text x="250" y="160" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">git pull — descargar cambios de otros</text>
+</svg>
+</div>
+
+<h3>Conceptos clave que necesitas dominar</h3>
+<table>
+<thead><tr><th>Concepto</th><th>Qué es</th><th>Analogía</th></tr></thead>
+<tbody>
+<tr><td><strong>Repositorio (repo)</strong></td><td>Carpeta de proyecto con historial completo de cambios</td><td>Una carpeta de Google Drive con historial de versiones infinito</td></tr>
+<tr><td><strong>Commit</strong></td><td>Foto guardada del estado actual de los archivos</td><td>Un punto de guardado en un videojuego</td></tr>
+<tr><td><strong>Branch (rama)</strong></td><td>Versión paralela del proyecto para probar cambios</td><td>Una copia de un documento para editar sin afectar el original</td></tr>
+<tr><td><strong>Push</strong></td><td>Subir tus commits locales a GitHub</td><td>Guardar en la nube</td></tr>
+<tr><td><strong>Pull</strong></td><td>Descargar cambios de GitHub a tu computadora</td><td>Sincronizar desde la nube</td></tr>
+<tr><td><strong>Fork</strong></td><td>Copiar el repo de otra persona a tu cuenta</td><td>Duplicar un documento de Google Drive de alguien más</td></tr>
+<tr><td><strong>Clone</strong></td><td>Descargar un repo de GitHub a tu computadora</td><td>Descargar una carpeta completa con todo su historial</td></tr>
+<tr><td><strong>Pull Request (PR)</strong></td><td>Proponer que tus cambios se fusionen con el original</td><td>Enviar un documento para revisión antes de publicar</td></tr>
+<tr><td><strong>README.md</strong></td><td>Archivo de presentación del proyecto, en formato Markdown</td><td>La portada y descripción de un proyecto</td></tr>
+<tr><td><strong>GitHub Pages</strong></td><td>Servicio gratuito que publica HTML como página web</td><td>Hosting gratuito incluido en tu cuenta</td></tr>
+</tbody>
+</table>
+
+<h3>Caso 1: Publicar un proyecto propio (esta guía, por ejemplo)</h3>
+
+<details>
+<summary>🖥️ Opción A — Desde el navegador (sin instalar Git)</summary>
+<div>
+<ol class="steps">
+  <li>Ve a <a href="https://github.com/new" target="_blank">github.com/new</a>.</li>
+  <li>Nombre del repo: <code>guia-claude</code> (sin espacios, sin tildes). Marca <strong>Public</strong>.</li>
+  <li>NO marques "Add a README" — lo subirás tú.</li>
+  <li>Haz clic en <strong>Create repository</strong>.</li>
+  <li>En la página del repo vacío, haz clic en <strong>"uploading an existing file"</strong>.</li>
+  <li>Arrastra tu <code>index.html</code> y <code>README.md</code>. Escribe un mensaje en "Commit changes": <code>Versión inicial de la guía</code>.</li>
+  <li>Haz clic en <strong>Commit changes</strong>.</li>
+  <li>Ve a <strong>Settings → Pages → Source: Deploy from branch → main / root → Save</strong>.</li>
+  <li>En ~60 segundos tu guía estará en: <code>https://tu-usuario.github.io/guia-claude/</code></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>💻 Opción B — Desde la terminal (con Git instalado)</summary>
+<div>
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Publicar proyecto desde terminal</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># 1. Configura Git la primera vez (solo una vez)</span><br>
+      <span class="prompt">$ </span>git config --global user.name "Tu Nombre"<br>
+      <span class="prompt">$ </span>git config --global user.email "tu@email.com"<br><br>
+
+      <span class="comment"># 2. Ve a la carpeta de tu proyecto</span><br>
+      <span class="prompt">$ </span>cd ~/Desktop/guia-claude<br><br>
+
+      <span class="comment"># 3. Inicializa Git en esa carpeta</span><br>
+      <span class="prompt">$ </span>git init<br>
+      <span class="output">Initialized empty Git repository in .git/</span><br><br>
+
+      <span class="comment"># 4. Marca todos los archivos para el commit</span><br>
+      <span class="prompt">$ </span>git add .<br><br>
+
+      <span class="comment"># 5. Guarda el estado (commit)</span><br>
+      <span class="prompt">$ </span>git commit -m "Versión inicial de la guía"<br>
+      <span class="output">[main (root-commit)] 1 file changed, 5000 insertions(+)</span><br><br>
+
+      <span class="comment"># 6. Conecta con GitHub (copia la URL de tu repo)</span><br>
+      <span class="prompt">$ </span>git remote add origin https://github.com/TU-USUARIO/guia-claude.git<br><br>
+
+      <span class="comment"># 7. Sube al repositorio</span><br>
+      <span class="prompt">$ </span>git push -u origin main<br>
+      <span class="output">Branch 'main' set up to track remote branch 'main' from 'origin'.</span>
+    </code>
+  </div>
+</div>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px">Para actualizaciones futuras: editas el archivo → <code>git add .</code> → <code>git commit -m "descripción"</code> → <code>git push</code>. Tres comandos.</p>
+</div>
+</details>
+
+<h3>Caso 2: Usar el repositorio de otro (fork + personalizar)</h3>
+<p>Cuando encuentras un repo útil (skills de Claude, plantillas, herramientas) y quieres usarlo como base para tu propio proyecto:</p>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Fork y personalización</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Opción A: Fork desde el navegador</span><br>
+      <span class="comment"># Ve al repo → botón "Fork" (arriba derecha) → Create fork</span><br>
+      <span class="comment"># Ahora tienes una copia en TU cuenta que puedes modificar</span><br><br>
+
+      <span class="comment"># Opción B: Solo descargar (sin fork, sin Git)</span><br>
+      <span class="comment"># En el repo → botón verde "Code" → "Download ZIP"</span><br><br>
+
+      <span class="comment"># Opción C: Clonar a tu computadora (con Git)</span><br>
+      <span class="prompt">$ </span>git clone https://github.com/autor/repo-interesante.git<br>
+      <span class="prompt">$ </span>cd repo-interesante<br>
+      <span class="comment"># Ya tienes todo el proyecto descargado y puedes modificarlo</span>
+    </code>
+  </div>
+</div>
+
+<h3>Caso 3: Actualizar tu proyecto publicado</h3>
+<p>El flujo más común del día a día — cambias algo, lo publicas:</p>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Actualizar — los 3 comandos que más usarás</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Después de editar cualquier archivo:</span><br><br>
+
+      <span class="prompt">$ </span>git add .<span class="comment">                    # 1. Marca todos los cambios</span><br>
+      <span class="prompt">$ </span>git commit -m "Agrego módulo GitHub"<span class="comment">  # 2. Guarda snapshot</span><br>
+      <span class="prompt">$ </span>git push<span class="comment">                   # 3. Sube a GitHub</span><br><br>
+
+      <span class="comment"># GitHub Pages actualiza automáticamente en ~60 segundos</span><br>
+      <span class="output">✓ Tu guía en TU-USUARIO.github.io está actualizada</span>
+    </code>
+  </div>
+</div>
+
+<h3>Caso 4: Colaborar con un equipo</h3>
+<p>Si quieres que otros miembros del equipo puedan editar la guía o los proyectos:</p>
+
+<ol class="steps">
+  <li>En tu repositorio, ve a <strong>Settings → Collaborators</strong>.</li>
+  <li>Haz clic en <strong>Add people</strong> y escribe el usuario de GitHub del compañero.</li>
+  <li>Selecciona el nivel de permiso: <strong>Write</strong> para que pueda editar, <strong>Maintain</strong> para que pueda gestionar el repo.</li>
+  <li>El colaborador recibirá una invitación por email.</li>
+  <li>Cada uno trabaja en su rama (<code>git checkout -b nombre-rama</code>) y propone cambios con un Pull Request para revisión antes de publicar.</li>
+</ol>
+
+<h3>Repositorios de Anthropic que vale la pena seguir</h3>
+<table>
+<thead><tr><th>Repositorio</th><th>Qué contiene</th><th>Link</th></tr></thead>
+<tbody>
+<tr><td><strong>anthropics/courses</strong></td><td>Cursos oficiales de Anthropic con notebooks interactivos</td><td><a href="https://github.com/anthropics/courses" target="_blank">ver repo →</a></td></tr>
+<tr><td><strong>anthropics/anthropic-sdk-python</strong></td><td>SDK oficial de Python para la API de Claude</td><td><a href="https://github.com/anthropics/anthropic-sdk-python" target="_blank">ver repo →</a></td></tr>
+<tr><td><strong>anthropics/anthropic-sdk-javascript</strong></td><td>SDK oficial de JavaScript/TypeScript</td><td><a href="https://github.com/anthropics/anthropic-sdk-javascript" target="_blank">ver repo →</a></td></tr>
+<tr><td><strong>anthropics/prompt-eng-interactive-tutorial</strong></td><td>Tutorial interactivo de prompt engineering con ejercicios</td><td><a href="https://github.com/anthropics/prompt-eng-interactive-tutorial" target="_blank">ver repo →</a></td></tr>
+<tr><td><strong>anthropics/model-context-protocol</strong></td><td>Especificación oficial del protocolo MCP</td><td><a href="https://github.com/anthropics/model-context-protocol" target="_blank">ver repo →</a></td></tr>
+</tbody>
+</table>
+
+<div class="tip-box">
+<strong>Activa las notificaciones de repos que uses.</strong> En cualquier repositorio haz clic en <strong>Watch → All Activity</strong>. Recibirás email cuando Anthropic lance actualizaciones, nuevas skills o corrija bugs en las herramientas que usas.
+</div>
+
+<details>
+<summary>🎯 Ejercicio: Tu primer commit y push (15 minutos)</summary>
+<div>
+<ol class="steps">
+  <li>Instala Git si no lo tienes: <a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a>. Acepta todas las opciones predeterminadas.</li>
+  <li>Verifica: abre la terminal y escribe <code>git --version</code>. Debe mostrar un número.</li>
+  <li>Configura tu identidad (solo una vez):
+    <br><code>git config --global user.name "Tu Nombre"</code>
+    <br><code>git config --global user.email "tu@email.com"</code>
+  </li>
+  <li>Crea una carpeta en el escritorio llamada <code>mi-primer-repo</code>. Dentro crea un archivo <code>README.md</code> con cualquier texto.</li>
+  <li>En la terminal, navega a esa carpeta: <code>cd ~/Desktop/mi-primer-repo</code></li>
+  <li>Ejecuta los 3 comandos: <code>git init</code> → <code>git add .</code> → <code>git commit -m "primer commit"</code></li>
+  <li>Crea un repo en <a href="https://github.com/new" target="_blank">github.com/new</a> con el mismo nombre.</li>
+  <li>Copia y ejecuta los dos comandos que GitHub te muestra en pantalla (<code>git remote add origin ...</code> y <code>git push</code>).</li>
+  <li>Recarga GitHub — tus archivos ya están en la nube.</li>
+</ol>
+</div>
+</details>
+</section>
+
+<!-- ============================================ -->
+<!-- NVIDIA NIM -->
+<!-- ============================================ -->
+<section id="nvidia-nim">
+<h2>NVIDIA NIM APIs — 100+ modelos de IA gratis</h2>
+
+<p><strong>NVIDIA NIM</strong> (NVIDIA Inference Microservices) es una biblioteca de más de 100 modelos de IA de vanguardia — DeepSeek, Llama, Mistral, Qwen, Gemma, y más — accesibles vía API desde <a href="https://build.nvidia.com" target="_blank">build.nvidia.com</a>, completamente gratis para desarrollo. Sin tarjeta de crédito. Sin vencimiento de prueba.</p>
+
+<div class="card card-accent">
+<h3 style="margin-top:0">¿Por qué importa esto?</h3>
+<p style="color:var(--text-dim);margin-bottom:0">Normalmente acceder a modelos grandes de IA cuesta dinero (OpenAI cobra por token, AWS cobra por GPU). NVIDIA ofrece los mismos modelos — incluyendo algunos de los mejores del mundo en 2026 como DeepSeek V4 Pro y GLM-5 — con la misma interfaz compatible con OpenAI. Cambiar de modelo es cambiar una línea de código.</p>
+</div>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <defs><marker id="arrNV" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#76b900"/></marker></defs>
+  <text x="350" y="20" text-anchor="middle" fill="#76b900" font-family="DM Serif Display" font-size="14">Cómo funciona NVIDIA NIM</text>
+
+  <!-- You -->
+  <rect x="20" y="60" width="120" height="80" rx="8" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="80" y="87" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="11" font-weight="600">Tu código</text>
+  <text x="80" y="103" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Python / JS</text>
+  <text x="80" y="118" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">API key nvapi-</text>
+  <line x1="145" y1="100" x2="185" y2="100" stroke="#76b900" stroke-width="1.5" marker-end="url(#arrNV)"/>
+
+  <!-- NIM Platform -->
+  <rect x="190" y="45" width="200" height="110" rx="10" fill="#242424" stroke="#76b900" stroke-width="2"/>
+  <text x="290" y="70" text-anchor="middle" fill="#76b900" font-family="DM Sans" font-size="13" font-weight="700">NVIDIA NIM</text>
+  <text x="290" y="88" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">DGX Cloud · TensorRT-LLM</text>
+  <text x="290" y="104" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="9">✓ OpenAI-compatible</text>
+  <text x="290" y="118" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="9">✓ 100+ modelos</text>
+  <text x="290" y="132" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="9">✓ Optimizado con TensorRT</text>
+  <line x1="395" y1="100" x2="430" y2="100" stroke="#76b900" stroke-width="1.5" marker-end="url(#arrNV)"/>
+
+  <!-- Models -->
+  <rect x="435" y="40" width="240" height="120" rx="8" fill="#1a1a1a" stroke="#333"/>
+  <text x="555" y="62" text-anchor="middle" fill="var(--text)" font-family="DM Sans" font-size="11" font-weight="600">Modelos disponibles</text>
+  <text x="455" y="80" fill="#b39ddb" font-family="DM Sans" font-size="10">🟣 DeepSeek V4 Pro (671B)</text>
+  <text x="455" y="95" fill="#64b5f6" font-family="DM Sans" font-size="10">🔵 Llama 4 Scout / Maverick</text>
+  <text x="455" y="110" fill="#6fbf73" font-family="DM Sans" font-size="10">🟢 Mistral / Qwen3.5 / Gemma</text>
+  <text x="455" y="125" fill="#ffd54f" font-family="DM Sans" font-size="10">🟡 Nemotron 3 Super (120B)</text>
+  <text x="455" y="140" fill="#999" font-family="DM Sans" font-size="10">+ imagen, audio, embeddings...</text>
+
+  <!-- Bottom note -->
+  <text x="350" y="183" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="10">Base URL: integrate.api.nvidia.com/v1 · Misma interfaz para todos los modelos · Solo cambia el nombre del modelo</text>
+</svg>
+</div>
+
+<h3>Paso 1: Crear cuenta y obtener tu API key</h3>
+<ol class="steps">
+  <li>Ve a <a href="https://build.nvidia.com" target="_blank">build.nvidia.com</a> y haz clic en <strong>Login</strong> (esquina superior derecha).</li>
+  <li>Regístrate con tu email. Esto te inscribe en el <strong>NVIDIA Developer Program</strong> — completamente gratis, sin tarjeta de crédito.</li>
+  <li>Una vez dentro, ve a tu perfil → <strong>Settings → API Keys</strong> (o directo a <a href="https://build.nvidia.com/settings/api-keys" target="_blank">build.nvidia.com/settings/api-keys</a>).</li>
+  <li>Haz clic en <strong>Generate Key</strong>. Tu clave aparece una sola vez — cópiala inmediatamente y guárdala en un lugar seguro.</li>
+  <li>La clave tiene el formato: <code>nvapi-xxxxxxxxxxxxxxxxxxxx</code></li>
+</ol>
+
+<div class="warn-box">
+<strong>La API key aparece UNA SOLA VEZ.</strong> Si la pierdes, debes generar una nueva. Guárdala en un gestor de contraseñas o en una variable de entorno — nunca la pegues directamente en tu código.
+</div>
+
+<h3>Paso 2: Explorar los modelos disponibles</h3>
+<p>Antes de escribir código, conviene explorar qué hay disponible. En <a href="https://build.nvidia.com/models" target="_blank">build.nvidia.com/models</a> puedes probar cualquier modelo directamente en el navegador antes de usar la API.</p>
+
+<table>
+<thead><tr><th>Categoría</th><th>Modelos destacados</th><th>Mejor para</th></tr></thead>
+<tbody>
+<tr><td><strong>Razonamiento / Chat</strong></td><td>DeepSeek V4 Pro, Nemotron 3 Super 120B, Llama 4 Maverick</td><td>Análisis complejo, código, redacción avanzada</td></tr>
+<tr><td><strong>Rápidos / Eficientes</strong></td><td>Llama 4 Scout, Mistral Small, Qwen3.5 7B</td><td>Respuestas rápidas, tareas simples, alto volumen</td></tr>
+<tr><td><strong>Código</strong></td><td>DeepSeek Coder, CodeLlama, Qwen2.5-Coder</td><td>Generación y revisión de código</td></tr>
+<tr><td><strong>Multimodal</strong></td><td>Llama 4 Scout (visión), Phi-3 Vision</td><td>Análisis de imágenes, documentos visuales</td></tr>
+<tr><td><strong>Embeddings</strong></td><td>NV-Embed-v2, E5-Mistral-7B</td><td>Búsqueda semántica, similaridad de texto</td></tr>
+<tr><td><strong>Especializados</strong></td><td>BioNeMo (biología), FourCastNet (clima)</td><td>Investigación científica</td></tr>
+</tbody>
+</table>
+
+<h3>Paso 3: Instalar dependencias y primera llamada</h3>
+<p>Los endpoints de NIM son compatibles con OpenAI — usas la librería estándar <code>openai</code> de Python, solo cambias el <code>base_url</code> y el <code>api_key</code>. Si ya conoces OpenAI, ya sabes usar NIM.</p>
+
+<pre><span style="color:var(--green)"># Instalar la librería (si no la tienes)</span>
+pip install openai</pre>
+
+<pre><span style="color:var(--green)"># Primera llamada — lo mínimo que necesitas</span>
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key="nvapi-TU-CLAVE-AQUI"
+)
+
+response = client.chat.completions.create(
+    model="meta/llama-4-scout-17b-16e-instruct",
+    messages=[
+        {"role": "user", "content": "Explica qué es una API en 3 líneas"}
+    ],
+    max_tokens=512
+)
+
+print(response.choices[0].message.content)</pre>
+
+<div class="tip-box">
+<strong>Cambia el modelo en una sola línea.</strong> Para pasar de Llama a DeepSeek solo cambias el parámetro <code>model</code>. El resto del código es idéntico. Todos los modelos usan la misma URL base — solo cambia el nombre del modelo.
+</div>
+
+<h3>Paso 4: Buenas prácticas — API key en variable de entorno</h3>
+<p>Nunca pongas tu API key directamente en el código. Si subes el código a GitHub, cualquiera la verá. La forma correcta es usar variables de entorno:</p>
+
+<details>
+<summary>🪟 Windows — configurar variable de entorno</summary>
+<div>
+<pre><span style="color:var(--green)"># En PowerShell (solo para la sesión actual)</span>
+$env:NVIDIA_API_KEY = "nvapi-tu-clave-aqui"
+
+<span style="color:var(--green)"># Permanente (para todas las sesiones)</span>
+[System.Environment]::SetEnvironmentVariable(
+  "NVIDIA_API_KEY", "nvapi-tu-clave-aqui", "User"
+)</pre>
+</div>
+</details>
+
+<details>
+<summary>🍎 macOS / Linux — configurar variable de entorno</summary>
+<div>
+<pre><span style="color:var(--green)"># Agrega esta línea a tu ~/.zshrc o ~/.bashrc</span>
+export NVIDIA_API_KEY="nvapi-tu-clave-aqui"
+
+<span style="color:var(--green)"># Luego recarga el archivo</span>
+source ~/.zshrc</pre>
+</div>
+</details>
+
+<pre><span style="color:var(--green)"># Ahora tu código lee la clave del entorno</span>
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.environ["NVIDIA_API_KEY"]  <span style="color:var(--green)"># ✅ Seguro</span>
+)
+
+<span style="color:var(--green)"># O con python-dotenv (recomendado para proyectos)</span>
+<span style="color:var(--green)"># pip install python-dotenv</span>
+from dotenv import load_dotenv
+load_dotenv()  <span style="color:var(--green)"># Lee el archivo .env automáticamente</span></pre>
+
+<h3>Paso 5: Ejemplos prácticos</h3>
+
+<details>
+<summary>💬 Chat con historial de conversación</summary>
+<div>
+<pre>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.environ["NVIDIA_API_KEY"]
+)
+
+<span style="color:var(--green)"># Mantener historial de la conversación</span>
+historial = [
+    {"role": "system", "content": "Eres un asistente comercial experto en construcción."}
+]
+
+def chatear(mensaje_usuario):
+    historial.append({"role": "user", "content": mensaje_usuario})
+    
+    respuesta = client.chat.completions.create(
+        model="nvidia/nemotron-3-super-49b-instruct",
+        messages=historial,
+        max_tokens=1024,
+        temperature=0.7
+    )
+    
+    respuesta_texto = respuesta.choices[0].message.content
+    historial.append({"role": "assistant", "content": respuesta_texto})
+    return respuesta_texto
+
+<span style="color:var(--green)"># Uso</span>
+print(chatear("¿Cuáles son las tendencias en materiales de construcción para 2026?"))
+print(chatear("¿Y específicamente para vivienda VIS en Colombia?"))</pre>
+</div>
+</details>
+
+<details>
+<summary>🔄 Streaming (respuesta en tiempo real)</summary>
+<div>
+<pre>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.environ["NVIDIA_API_KEY"]
+)
+
+<span style="color:var(--green)"># Con streaming: el texto aparece mientras se genera</span>
+stream = client.chat.completions.create(
+    model="deepseek-ai/deepseek-v4-0324",
+    messages=[{"role": "user", "content": "Escribe un análisis de mercado de 3 párrafos"}],
+    max_tokens=1024,
+    stream=True  <span style="color:var(--green)"># ← Esta es la única diferencia</span>
+)
+
+for chunk in stream:
+    if chunk.choices[0].delta.content is not None:
+        print(chunk.choices[0].delta.content, end="", flush=True)</pre>
+</div>
+</details>
+
+<details>
+<summary>📊 Procesar múltiples textos (batch)</summary>
+<div>
+<pre>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.environ["NVIDIA_API_KEY"]
+)
+
+<span style="color:var(--green)"># Clasificar una lista de textos — ideal para Haiku-equivalente en NIM</span>
+correos = [
+    "Necesito la cotización urgente para mañana",
+    "Newsletter de la industria de enero",
+    "Reunión cancelada, reprogramar la próxima semana"
+]
+
+def clasificar(texto):
+    r = client.chat.completions.create(
+        model="meta/llama-4-scout-17b-16e-instruct",  <span style="color:var(--green)"># Modelo rápido</span>
+        messages=[{
+            "role": "user",
+            "content": f"Clasifica este email como 'urgente', 'normal' o 'spam'. Solo responde la palabra. Email: {texto}"
+        }],
+        max_tokens=10,
+        temperature=0  <span style="color:var(--green)"># 0 = determinista, ideal para clasificación</span>
+    )
+    return r.choices[0].message.content.strip()
+
+for correo in correos:
+    print(f"{clasificar(correo):8} → {correo[:50]}")</pre>
+</div>
+</details>
+
+<details>
+<summary>🖼️ Análisis de imágenes (modelos multimodal)</summary>
+<div>
+<pre>import os, base64
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.environ["NVIDIA_API_KEY"]
+)
+
+<span style="color:var(--green)"># Leer imagen local y convertirla a base64</span>
+with open("plano.jpg", "rb") as f:
+    imagen_b64 = base64.b64encode(f.read()).decode()
+
+respuesta = client.chat.completions.create(
+    model="meta/llama-4-scout-17b-16e-instruct",  <span style="color:var(--green)"># Soporta visión</span>
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "Analiza este plano arquitectónico. ¿Qué tipo de espacio es?"},
+            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{imagen_b64}"}}
+        ]
+    }],
+    max_tokens=512
+)
+
+print(respuesta.choices[0].message.content)</pre>
+</div>
+</details>
+
+<h3>Límites del plan gratuito</h3>
+
+<div class="card">
+<table>
+<thead><tr><th>Límite</th><th>Valor</th><th>Qué significa</th></tr></thead>
+<tbody>
+<tr><td>Créditos iniciales</td><td>~1,000</td><td>1 crédito ≈ 1 llamada API. Suficiente para prototipar.</td></tr>
+<tr><td>Rate limit</td><td>40 RPM</td><td>40 requests por minuto. Más que suficiente para desarrollo.</td></tr>
+<tr><td>Tarjeta de crédito</td><td>No requerida</td><td>Solo email para el Developer Program.</td></tr>
+<tr><td>Expiración</td><td>Sin vencimiento</td><td>Los créditos no expiran.</td></tr>
+<tr><td>Upgrade RPM</td><td>200 RPM</td><td>Puedes solicitar más por el foro de NVIDIA Developer.</td></tr>
+<tr><td>Uso en producción</td><td>Plan Enterprise</td><td>Para cargas de trabajo reales se requiere contrato.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn-box">
+<strong>Error HTTP 402:</strong> Cuando tu cuota gratuita se agota, NVIDIA devuelve un error HTTP 402 con un mensaje claro. Algunos modelos pequeños mantienen acceso con cuotas diarias base, pero para modelos flagship necesitas créditos adicionales o plan enterprise.
+</div>
+
+<h3>¿Cuándo usar NVIDIA NIM vs. Claude API?</h3>
+<div class="card card-accent">
+<table>
+<thead><tr><th>Situación</th><th>Mejor opción</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td>Prototipo de proyecto con IA</td><td><span class="tag tag-haiku">NVIDIA NIM</span></td><td>Gratis, sin tarjeta, ideal para experimentar</td></tr>
+<tr><td>Procesamiento de alto volumen</td><td><span class="tag tag-haiku">NVIDIA NIM</span></td><td>Costo menor en producción con plan Enterprise</td></tr>
+<tr><td>Necesitas el mejor razonamiento</td><td><span class="tag tag-opus">Claude Opus</span></td><td>Claude sigue siendo superior en seguir instrucciones complejas</td></tr>
+<tr><td>Integración con Proyectos Claude</td><td><span class="tag tag-sonnet">Claude API</span></td><td>Nativo en el ecosistema que ya usas</td></tr>
+<tr><td>Modelo especializado (bio, clima)</td><td><span class="tag tag-haiku">NVIDIA NIM</span></td><td>Modelos que no existen en otras plataformas</td></tr>
+<tr><td>Comparar múltiples modelos</td><td><span class="tag tag-haiku">NVIDIA NIM</span></td><td>100+ modelos, mismo código, cambias 1 línea</td></tr>
+</tbody>
+</table>
+</div>
+
+<details>
+<summary>🎯 Ejercicio: Tu primera llamada a NVIDIA NIM (10 minutos)</summary>
+<div>
+<ol class="steps">
+  <li>Ve a <a href="https://build.nvidia.com" target="_blank">build.nvidia.com</a> y crea tu cuenta.</li>
+  <li>Genera tu API key en Settings → API Keys. Cópiala.</li>
+  <li>Abre una terminal o Claude Code y ejecuta:
+<pre>pip install openai python-dotenv</pre>
+  </li>
+  <li>Crea un archivo <code>.env</code> en tu carpeta:
+<pre>NVIDIA_API_KEY=nvapi-tu-clave-aqui</pre>
+  </li>
+  <li>Crea <code>test_nim.py</code> con el código del Paso 3 y ejecútalo:
+<pre>python test_nim.py</pre>
+  </li>
+  <li>Deberías ver una respuesta en español de Llama 4. Ahora cambia el modelo a <code>"deepseek-ai/deepseek-v4-0324"</code> y compara.</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>🔗 Conectar NVIDIA NIM con proyectos en Claude Code</summary>
+<div>
+<p>Si usas Claude Code para desarrollo, puedes llamar a NVIDIA NIM desde Claude directamente:</p>
+<pre><span style="color:var(--green)"># En tu CLAUDE.md, agrega:</span>
+## APIs disponibles en este proyecto
+- NVIDIA NIM: variable de entorno NVIDIA_API_KEY
+- Modelo por defecto: meta/llama-4-scout-17b-16e-instruct
+- Base URL: https://integrate.api.nvidia.com/v1
+- Librería: openai (compatible)
+
+## Cuando necesites usar IA adicional
+Usa la función nim_chat() definida en utils/nim.py</pre>
+<p style="font-size:13px;color:var(--text-dim)">Con esto, Claude Code sabe que puede usar NVIDIA NIM sin que se lo repitas en cada sesión.</p>
+</div>
+</details>
+</section>
+
+<!-- ============================================ -->
+<!-- CMD BÁSICO -->
+<!-- ============================================ -->
+<section id="cmd-basico">
+<h2>Terminal y CMD: comandos que necesitas saber</h2>
+
+<p>Varias secciones de esta guía (Claude Code, instalar skills, NVIDIA NIM, Python) requieren usar la <strong>terminal</strong> — esa ventana de texto negra que parece de película de hacker. No necesitas ser programador para usarla. Solo necesitas conocer 10 comandos.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">¿Cómo abrir la terminal en tu sistema?</text>
+
+  <!-- Windows -->
+  <rect x="20" y="38" width="200" height="85" rx="8" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="120" y="62" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="12" font-weight="700">🪟 Windows</text>
+  <text x="120" y="82" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Tecla Win + R</text>
+  <text x="120" y="97" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="11">→ escribe: powershell</text>
+  <text x="120" y="112" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">O busca "PowerShell" en inicio</text>
+
+  <!-- Mac -->
+  <rect x="250" y="38" width="200" height="85" rx="8" fill="#1a1a1a" stroke="#6fbf73"/>
+  <text x="350" y="62" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="12" font-weight="700">🍎 macOS</text>
+  <text x="350" y="82" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Cmd + Espacio</text>
+  <text x="350" y="97" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="11">→ escribe: terminal</text>
+  <text x="350" y="112" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">O en /Aplicaciones/Utilidades</text>
+
+  <!-- Linux -->
+  <rect x="480" y="38" width="200" height="85" rx="8" fill="#1a1a1a" stroke="#ffd54f"/>
+  <text x="580" y="62" text-anchor="middle" fill="#ffd54f" font-family="DM Sans" font-size="12" font-weight="700">🐧 Linux</text>
+  <text x="580" y="82" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Ctrl + Alt + T</text>
+  <text x="580" y="97" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="11">→ abre directo</text>
+  <text x="580" y="112" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">O busca "Terminal" en apps</text>
+</svg>
+</div>
+
+<h3>Anatomía de un comando</h3>
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">PowerShell / Terminal</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="prompt">PS C:\Users\Juan> </span><span class="highlight">pip</span> install openai <span class="comment">← comando + argumento</span><br>
+      <span class="prompt">│</span><br>
+      <span class="prompt">└─ </span><span class="comment">El símbolo antes del cursor (PS o $ o %) no lo escribes tú</span>
+    </code>
+  </div>
+</div>
+
+<div class="tip-box">
+<strong>Regla de oro:</strong> Nunca escribas el símbolo del prompt (<code>PS></code> en Windows, <code>$</code> en Mac/Linux). Solo escribe lo que viene después. En esta guía y en la documentación de Anthropic, los ejemplos siempre muestran el prompt para orientarte — no lo copies.
+</div>
+
+<h3>Los 10 comandos que más usarás</h3>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Navegación de carpetas</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Ver en qué carpeta estás ahora</span><br>
+      <span class="prompt">$ </span>pwd<br>
+      <span class="output">/Users/Juan/Documents</span><br><br>
+
+      <span class="comment"># Listar archivos de la carpeta actual</span><br>
+      <span class="prompt">$ </span>ls<span class="comment">              ← Mac/Linux</span><br>
+      <span class="prompt">PS> </span>dir<span class="comment">            ← Windows</span><br><br>
+
+      <span class="comment"># Entrar a una carpeta</span><br>
+      <span class="prompt">$ </span>cd mi-proyecto<br><br>
+
+      <span class="comment"># Subir un nivel (ir a la carpeta anterior)</span><br>
+      <span class="prompt">$ </span>cd ..<br><br>
+
+      <span class="comment"># Ir directo al escritorio</span><br>
+      <span class="prompt">$ </span>cd ~/Desktop<span class="comment">          ← Mac/Linux</span><br>
+      <span class="prompt">PS> </span>cd $HOME\Desktop<span class="comment">    ← Windows</span>
+    </code>
+  </div>
+</div>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Python y pip (instalar librerías)</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Verificar que Python está instalado</span><br>
+      <span class="prompt">$ </span>python --version<br>
+      <span class="output">Python 3.12.3</span><br><br>
+
+      <span class="comment"># Instalar una librería</span><br>
+      <span class="prompt">$ </span>pip install openai<br>
+      <span class="output">Successfully installed openai-1.x.x</span><br><br>
+
+      <span class="comment"># Instalar varias a la vez</span><br>
+      <span class="prompt">$ </span>pip install openai python-dotenv requests<br><br>
+
+      <span class="comment"># Ejecutar un script de Python</span><br>
+      <span class="prompt">$ </span>python mi_script.py
+    </code>
+  </div>
+</div>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">npm / Node.js (instalar Claude Code)</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Verificar que Node.js está instalado</span><br>
+      <span class="prompt">$ </span>node --version<br>
+      <span class="output">v22.x.x</span><br><br>
+
+      <span class="comment"># Instalar Claude Code globalmente (-g = global)</span><br>
+      <span class="prompt">$ </span>npm install -g @anthropic-ai/claude-code<br><br>
+
+      <span class="comment"># Verificar instalación</span><br>
+      <span class="prompt">$ </span>claude --version<br>
+      <span class="output">Claude Code 1.x.x</span><br><br>
+
+      <span class="comment"># Iniciar Claude Code en la carpeta actual</span><br>
+      <span class="prompt">$ </span>claude
+    </code>
+  </div>
+</div>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Variables de entorno (guardar API keys)</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Crear archivo .env en la carpeta actual</span><br>
+      <span class="prompt">$ </span>echo "NVIDIA_API_KEY=nvapi-xxx" > .env<span class="comment">  ← Mac/Linux</span><br>
+      <span class="prompt">PS> </span>echo "NVIDIA_API_KEY=nvapi-xxx" | Out-File .env<span class="comment">  ← Windows</span><br><br>
+
+      <span class="comment"># Ver el contenido del archivo .env</span><br>
+      <span class="prompt">$ </span>cat .env<span class="comment">          ← Mac/Linux</span><br>
+      <span class="prompt">PS> </span>type .env<span class="comment">          ← Windows</span><br><br>
+
+      <span class="comment"># Detener un proceso (cuando algo se queda colgado)</span><br>
+      <span class="prompt">$ </span>Ctrl + C<span class="comment">   ← funciona en todos los sistemas</span>
+    </code>
+  </div>
+</div>
+
+<h3>Atajos que ahorran tiempo</h3>
+<table>
+<thead><tr><th>Atajo</th><th>Qué hace</th><th>Funciona en</th></tr></thead>
+<tbody>
+<tr><td><code>↑ ↓</code> (flechas)</td><td>Navegar el historial de comandos anteriores</td><td>Todos</td></tr>
+<tr><td><code>Tab</code></td><td>Autocompletar nombres de archivo o carpeta</td><td>Todos</td></tr>
+<tr><td><code>Ctrl + C</code></td><td>Cancelar / detener el proceso actual</td><td>Todos</td></tr>
+<tr><td><code>Ctrl + L</code></td><td>Limpiar la pantalla (equivale a escribir <code>clear</code>)</td><td>Todos</td></tr>
+<tr><td><code>Ctrl + A</code></td><td>Ir al inicio de la línea</td><td>Mac/Linux</td></tr>
+<tr><td><code>Ctrl + E</code></td><td>Ir al final de la línea</td><td>Mac/Linux</td></tr>
+</tbody>
+</table>
+
+<div class="warn-box">
+<strong>Error más común:</strong> "No se reconoce 'python' como comando". Solución: instala Python desde <a href="https://python.org" target="_blank">python.org</a> y durante la instalación en Windows, marca la casilla <strong>"Add Python to PATH"</strong>. Luego cierra y vuelve a abrir PowerShell.
+</div>
+
+<details>
+<summary>🎯 Ejercicio: Tu primera sesión en la terminal (5 minutos)</summary>
+<div>
+<ol class="steps">
+  <li>Abre PowerShell (Windows) o Terminal (Mac).</li>
+  <li>Escribe <code>pwd</code> y presiona Enter. Verás en qué carpeta estás.</li>
+  <li>Escribe <code>ls</code> (Mac) o <code>dir</code> (Windows). Verás los archivos de esa carpeta.</li>
+  <li>Escribe <code>cd Desktop</code> para ir al escritorio.</li>
+  <li>Escribe <code>python --version</code>. Si aparece un número, Python está instalado. Si dice "no se reconoce", ve a python.org e instálalo.</li>
+  <li>Escribe <code>pip install requests</code>. Si todo funciona, verás un mensaje de éxito.</li>
+</ol>
+<p style="font-size:13px;color:var(--text-dim)">¡Eso es todo lo básico! Ahora ya puedes seguir los pasos de las otras secciones sin perderte.</p>
+</div>
+</details>
+</section>
+
+<!-- ============================================ -->
 <!-- SEGURIDAD -->
 <!-- ============================================ -->
 <section id="seguridad">
@@ -3739,6 +5165,174 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
 <div class="success-box">
 <strong>Contexto importante:</strong> Claude NO busca en internet ni accede a tus archivos por su cuenta. Solo puede ver lo que tú le das en la conversación, lo que está en el proyecto, y lo que conectas vía MCP. No "espía" tu computadora ni tiene acceso a datos que no le compartas explícitamente.
 </div>
+</section>
+
+<!-- ============================================ -->
+<!-- FAQ -->
+<!-- ============================================ -->
+<section id="faq">
+<h2>Preguntas frecuentes</h2>
+<p>Respuestas verificadas con la documentación oficial de Anthropic (<a href="https://support.claude.ai" target="_blank">support.claude.ai</a> y <a href="https://docs.anthropic.com" target="_blank">docs.anthropic.com</a>), julio 2026.</p>
+
+<h3>Sobre memoria y datos</h3>
+
+<details>
+<summary>¿Claude recuerda lo que hablé en conversaciones anteriores?</summary>
+<div>
+<p><strong>Por defecto, no.</strong> Cada conversación nueva empieza desde cero. Claude no tiene acceso al historial de tus chats anteriores a menos que:</p>
+<ul style="color:var(--text-dim);font-size:13px;padding-left:20px;margin-top:6px">
+  <li>Actives la <strong>Memoria</strong> en Ajustes → Memoria (extrae preferencias automáticamente)</li>
+  <li>Actives <strong>"Buscar en chats pasados"</strong> (planes de pago) — Claude puede buscar en conversaciones anteriores cuando es relevante</li>
+  <li>Uses <strong>Proyectos</strong> — las instrucciones y archivos del proyecto están disponibles en cada chat del proyecto</li>
+</ul>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px">Fuente: <a href="https://support.claude.ai" target="_blank">support.claude.ai</a></p>
+</div>
+</details>
+
+<details>
+<summary>¿Anthropic usa mis conversaciones para entrenar al modelo?</summary>
+<div>
+<p>Depende de tu plan y configuración:</p>
+<ul style="color:var(--text-dim);font-size:13px;padding-left:20px;margin-top:6px">
+  <li><strong>Free/Pro/Max:</strong> Solo si tienes activada la opción "Ayudar a mejorar Claude" (opt-in desde oct 2025). Si dijiste NO, no se usan. Ve a Ajustes → Privacidad para verificarlo.</li>
+  <li><strong>Team/Enterprise:</strong> Nunca — garantía contractual.</li>
+  <li><strong>API:</strong> Nunca por defecto. Zero Data Retention disponible.</li>
+</ul>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px">Las conversaciones que eliminas nunca se usan para entrenamiento. Fuente: <a href="https://privacy.anthropic.com" target="_blank">privacy.anthropic.com</a></p>
+</div>
+</details>
+
+<details>
+<summary>¿Por qué Claude no responde en español a veces?</summary>
+<div>
+<p>Claude responde en el idioma del prompt por defecto. Si le escribes en inglés, te responde en inglés. Soluciones:</p>
+<ol style="color:var(--text-dim);font-size:13px;padding-left:20px;margin-top:6px">
+  <li>Agrega <code>"Responde siempre en español"</code> en tus <strong>Instrucciones para Claude</strong> (Ajustes → Preferencias). Aplica a todos tus chats.</li>
+  <li>Si el archivo que subiste está en inglés, Claude puede responder en inglés sobre ese contenido. Agrega al prompt: <code>"Responde en español aunque los documentos estén en otro idioma"</code>.</li>
+</ol>
+</div>
+</details>
+
+<h3>Sobre límites y velocidad</h3>
+
+<details>
+<summary>¿Cuántos mensajes puedo enviar? ¿Por qué me llega el límite?</summary>
+<div>
+<p>Anthropic no publica límites exactos. Los límites se basan en una ventana de 5 horas desde tu primer mensaje. En esa ventana puedes enviar aproximadamente 15 a 40 mensajes, dependiendo de la demanda y del tamaño de tus mensajes.</p>
+<p style="color:var(--text-dim);font-size:13px;margin-top:8px">El consumo depende de: longitud del mensaje, tamaño de archivos adjuntos, longitud acumulada de la conversación, uso de herramientas, creación de artefactos y modelo elegido.</p>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px"><strong>Estrategias para durar más:</strong> Usa conversaciones cortas en vez de un chat largo. Prefiere Sonnet a Opus para tareas normales. No adjuntes archivos innecesarios. Usa Proyectos (los archivos del proyecto se cachean).</p>
+</div>
+</details>
+
+<details>
+<summary>¿Por qué Claude se detuvo a mitad de la respuesta?</summary>
+<div>
+<p>Hay dos causas principales:</p>
+<ul style="color:var(--text-dim);font-size:13px;padding-left:20px;margin-top:6px">
+  <li><strong>Límite de tokens de salida:</strong> Claude tiene un límite de cuántos tokens puede generar en una sola respuesta. Si la respuesta es muy larga, se corta. Solución: pide la respuesta en partes — "Generame las primeras 5 secciones" y luego "continúa con las siguientes 5".</li>
+  <li><strong>Contexto saturado:</strong> La conversación es tan larga que no hay espacio para generar una respuesta completa. Solución: inicia un chat nuevo con un resumen del estado actual.</li>
+</ul>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px">Si la respuesta se cortó, puedes simplemente escribir <code>"Continúa"</code> o <code>"Continúa desde donde te quedaste"</code>.</p>
+</div>
+</details>
+
+<details>
+<summary>¿Por qué Claude es más lento a ciertas horas?</summary>
+<div>
+<p>La velocidad de respuesta varía según la carga de los servidores de Anthropic. En horas pico (tarde-noche en EE.UU., 7-11pm ET) suele ser más lento. Los planes Pro/Max tienen prioridad en cola sobre el plan gratuito. Puedes ver el estado de los servidores en tiempo real en <a href="https://status.anthropic.com" target="_blank">status.anthropic.com</a>.</p>
+</div>
+</details>
+
+<h3>Sobre calidad de respuestas</h3>
+
+<details>
+<summary>¿Por qué Claude a veces inventa datos o da información falsa?</summary>
+<div>
+<p>Esto se llama <strong>"alucinación"</strong> — cuando el modelo genera texto que suena plausible pero es incorrecto. Ocurre porque Claude predice el texto más probable, no porque "sepa" que algo es verdad.</p>
+<p style="color:var(--text-dim);font-size:13px;margin-top:8px"><strong>Cuándo es más frecuente:</strong> datos numéricos específicos, fechas exactas, citas textuales, información de personas poco conocidas, hechos muy recientes.</p>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px"><strong>Cómo reducirlo:</strong> Activa la búsqueda web. Añade al prompt: "Si no estás seguro de un dato, dímelo explícitamente". Siempre verifica datos críticos con fuentes primarias.</p>
+</div>
+</details>
+
+<details>
+<summary>¿Por qué Claude da respuestas diferentes a la misma pregunta?</summary>
+<div>
+<p>Claude tiene un parámetro llamado <strong>temperatura</strong> que controla la aleatoriedad. En claude.ai está ajustada para dar respuestas variadas y creativas. Dos preguntas idénticas pueden dar respuestas distintas — eso es esperado. Si necesitas resultados consistentes (clasificación, extracción de datos), usa la API con <code>temperature=0</code>.</p>
+</div>
+</details>
+
+<details>
+<summary>¿Cuál es la fecha de corte del conocimiento de Claude?</summary>
+<div>
+<p>El corte de conocimiento confiable varía por modelo. Para información actualizada, consulta la tabla de modelos en docs.anthropic.com. Para eventos recientes, activa siempre la <strong>Búsqueda web</strong> — Claude busca en internet en tiempo real cuando está activada.</p>
+</div>
+</details>
+
+<h3>Sobre archivos y formatos</h3>
+
+<details>
+<summary>¿Puedo subir un PDF completo de 200 páginas?</summary>
+<div>
+<p>Técnicamente sí, pero no es lo ideal. Un PDF de 200 páginas puede consumir entre 80,000 y 180,000 tokens de tu ventana de contexto, dejando poco espacio para la conversación. <strong>Solución recomendada:</strong></p>
+<ul style="color:var(--text-dim);font-size:13px;padding-left:20px;margin-top:6px">
+  <li>Convierte el PDF a Markdown (ver sección "PDF vs Markdown") para reducir el consumo hasta 90%</li>
+  <li>O extrae solo las secciones relevantes y súbelas por separado</li>
+  <li>Para PDFs escaneados (imágenes), Claude puede leerlos directamente con su capacidad de visión</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>¿Claude puede leer imágenes? ¿Y escuchar audio?</summary>
+<div>
+<p><strong>Imágenes: Sí.</strong> Claude puede analizar fotos, capturas de pantalla, gráficos, diagramas, planos — prácticamente cualquier imagen. Arrastra o adjunta la imagen al chat. Cada imagen consume tokens según su tamaño (ver sección de Tokens).</p>
+<p style="color:var(--text-dim);font-size:13px;margin-top:8px"><strong>Audio: No directamente.</strong> Claude.ai no tiene entrada de audio nativa en modo texto. La <strong>Voz</strong> en la app móvil convierte tu voz a texto (speech-to-text) y luego Claude procesa el texto — no analiza el audio como señal.</p>
+</div>
+</details>
+
+<h3>Sobre Claude Code y técnicos</h3>
+
+<details>
+<summary>¿Qué diferencia hay entre claude.ai, Claude Code y la API?</summary>
+<div>
+<table>
+<thead><tr><th>Interfaz</th><th>Para quién</th><th>Cómo se accede</th></tr></thead>
+<tbody>
+<tr><td><strong>claude.ai</strong></td><td>Todos — uso diario</td><td>Navegador web o app móvil</td></tr>
+<tr><td><strong>Cowork</strong></td><td>No-programadores que quieren automatización</td><td>App de escritorio (descarga en claude.ai/download)</td></tr>
+<tr><td><strong>Claude Code</strong></td><td>Desarrolladores — codificación agéntica</td><td>Terminal: <code>npm install -g @anthropic-ai/claude-code</code></td></tr>
+<tr><td><strong>API</strong></td><td>Desarrolladores — integración en apps propias</td><td>HTTP REST o SDK de Python/JS</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details>
+<summary>¿Puedo usar Claude sin internet?</summary>
+<div>
+<p>No. Claude es un servicio en la nube — siempre necesita conexión a internet para procesar tus mensajes. Los modelos no se descargan a tu computadora. La única excepción es <strong>esta guía HTML</strong>, que funciona offline una vez descargada.</p>
+</div>
+</details>
+
+<details>
+<summary>¿Es seguro pegar código de mi empresa o datos confidenciales?</summary>
+<div>
+<p>Depende del plan. Para datos realmente confidenciales:</p>
+<ul style="color:var(--text-dim);font-size:13px;padding-left:20px;margin-top:6px">
+  <li><strong>Free/Pro:</strong> Usa el modo Incógnito (Temporary Chat) — no se guarda ni genera memoria</li>
+  <li><strong>Team/Enterprise:</strong> Garantía contractual de no entrenamiento — más adecuado para datos empresariales</li>
+  <li><strong>Para todos:</strong> Nunca pegues contraseñas, API keys, números de tarjeta o datos de identificación personal</li>
+</ul>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px">Fuente: <a href="https://privacy.anthropic.com" target="_blank">privacy.anthropic.com</a> · <a href="https://trust.anthropic.com" target="_blank">trust.anthropic.com</a></p>
+</div>
+</details>
+
+<details>
+<summary>¿Qué hago si Claude se equivoca o da una respuesta peligrosa?</summary>
+<div>
+<p>Usa el botón 👎 (pulgar abajo) debajo de la respuesta y selecciona el tipo de problema. Esto envía el feedback directamente a Anthropic para mejorar el modelo. También puedes reportar contenido problemático en <a href="mailto:usersafety@anthropic.com">usersafety@anthropic.com</a>. Para soporte técnico: <a href="https://support.anthropic.com" target="_blank">support.anthropic.com</a>.</p>
+</div>
+</details>
 </section>
 
 <!-- ============================================ -->
@@ -4073,22 +5667,105 @@ function fallbackCopy(text, cb) {
   document.body.removeChild(ta);
 }
 
+// ====== PROGRESS BAR ======
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.round((scrollTop / docHeight) * 100) : 0;
+  const fill = document.getElementById('progress-bar-fill');
+  const label = document.getElementById('progress-label');
+  if (fill) fill.style.width = pct + '%';
+  if (label) label.textContent = pct + '% leído';
+}
+window.addEventListener('scroll', updateProgress, { passive: true });
+updateProgress();
+
+// ====== GLOSSARY ======
+const GLOSSARY = [
+  { term: 'LLM', def: 'Large Language Model. Modelo de IA entrenado con texto masivo para entender y generar lenguaje. Claude es un LLM.' },
+  { term: 'Token', def: 'Unidad mínima de texto que procesa el modelo. 1 token ≈ ¾ de palabra en español. Las imágenes y PDFs también consumen tokens.' },
+  { term: 'Prompt', def: 'La instrucción o pregunta que le das a Claude. Es el texto que escribes en el chat.' },
+  { term: 'Contexto / Context Window', def: 'La "memoria de trabajo" de Claude para una conversación. Todo lo que puede ver a la vez: instrucciones + archivos + historial.' },
+  { term: 'Alucinación (Hallucination)', def: 'Cuando el modelo genera información falsa presentada con confianza. Ocurre especialmente con datos numéricos y hechos específicos.' },
+  { term: 'System Prompt', def: 'Instrucciones previas que definen el comportamiento de Claude antes de que el usuario escriba. En Proyectos se llama "Instrucciones".' },
+  { term: 'MCP (Model Context Protocol)', def: 'Protocolo que conecta a Claude con servicios externos: Google Drive, Slack, GitHub, Gmail y más de 100 conectores.' },
+  { term: 'Agente / Agentic', def: 'Cuando Claude toma decisiones autónomas paso a paso para completar tareas complejas, sin que le digas cada acción.' },
+  { term: 'Artefacto (Artifact)', def: 'Contenido que Claude genera en un panel separado: código, documentos HTML, gráficos SVG. Se puede editar, copiar o descargar.' },
+  { term: 'Skill / Habilidad', def: 'Paquete de instrucciones especializadas que amplía lo que Claude puede hacer. Archivo SKILL.md con instrucciones para tareas específicas.' },
+  { term: 'RAG', def: 'Retrieval Augmented Generation. Claude consulta documentos externos antes de responder para dar respuestas más precisas.' },
+  { term: 'Ingeniería de contexto', def: 'Diseñar todo lo que Claude recibe (instrucciones, archivos, ejemplos) para obtener mejores resultados. Evolución del prompt engineering.' },
+  { term: 'MTok', def: 'Millón de tokens. Unidad de medida para el precio de la API. Ej: $3/MTok = $3 por millón de tokens.' },
+  { term: 'Temperatura', def: 'Parámetro que controla la aleatoriedad de las respuestas. Temperatura 0 = respuestas consistentes. Temperatura alta = más creativo.' },
+  { term: 'Batch API', def: 'Modalidad de la API que procesa solicitudes en diferido con 50% de descuento. Ideal para tareas masivas no urgentes.' },
+  { term: 'Prompt Caching', def: 'Técnica que guarda partes del prompt en caché para reutilizarlas. Reduce el costo de entrada hasta 90% en solicitudes repetidas.' },
+  { term: 'Extended Thinking', def: 'Función que hace que Claude razone internamente antes de responder. Mejora dramáticamente resultados en problemas complejos.' },
+  { term: 'Deep Research', def: 'Modo de investigación que ejecuta múltiples búsquedas, lee artículos y sintetiza un informe. Toma 1-5 minutos.' },
+  { term: 'Claude Code', def: 'Herramienta de línea de comandos (terminal) para codificación agéntica. Se instala con npm y opera en tu terminal.' },
+  { term: 'NVIDIA NIM', def: 'Plataforma de NVIDIA con 100+ modelos de IA accesibles gratis para desarrollo. Compatible con la API de OpenAI.' },
+  { term: 'API Key', def: 'Clave de acceso única que autentifica tus llamadas a una API. Debe guardarse como variable de entorno, nunca en código público.' },
+  { term: 'Variable de entorno', def: 'Variable del sistema operativo que guarda información sensible como API keys fuera del código. Se guarda en archivo .env.' },
+  { term: 'Pipeline', def: 'Secuencia automática de pasos de procesamiento de datos. Ej: subir PDF → convertir → analizar → generar informe.' },
+  { term: 'Ventana de 5 horas', def: 'Período en que Anthropic mide el uso de mensajes en planes de suscripción. Empieza con tu primer mensaje, no se reinicia a medianoche.' },
+  { term: 'Checkpoint', def: 'Resumen del estado actual de un proyecto guardado para retomarlo en un chat nuevo sin perder contexto.' },
+  { term: 'CLAUDE.md', def: 'Archivo especial en la raíz de un proyecto que Claude Code lee automáticamente al iniciar. Equivale a las instrucciones de proyecto.' },
+];
+
+function renderGlossary(filter = '') {
+  const list = document.getElementById('glossary-list');
+  if (!list) return;
+  const f = filter.toLowerCase();
+  const filtered = filter
+    ? GLOSSARY.filter(g => g.term.toLowerCase().includes(f) || g.def.toLowerCase().includes(f))
+    : GLOSSARY;
+  list.innerHTML = filtered.length === 0
+    ? '<p style="color:var(--text-muted);font-size:13px">Sin resultados para "' + filter + '"</p>'
+    : filtered.map(g => `
+      <div class="glossary-entry">
+        <dt>${g.term}</dt>
+        <dd>${g.def}</dd>
+      </div>`).join('');
+}
+
+function filterGlossary(val) { renderGlossary(val); }
+
+function toggleGlossary() {
+  const panel = document.getElementById('glossary-panel');
+  const isOpen = panel.classList.toggle('open');
+  if (isOpen) {
+    renderGlossary();
+    document.getElementById('glossary-search').focus();
+  }
+  // Adjust main padding
+  document.querySelector('main').style.marginRight = isOpen ? '320px' : '';
+}
+// Close glossary on escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const panel = document.getElementById('glossary-panel');
+    if (panel && panel.classList.contains('open')) {
+      panel.classList.remove('open');
+      document.querySelector('main').style.marginRight = '';
+    }
+  }
+});
+
 // ====== THEME TOGGLE ======
 function toggleTheme() {
   const html = document.documentElement;
   const current = html.getAttribute('data-theme');
-  const next = current === 'light' ? 'dark' : 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
   html.setAttribute('data-theme', next);
-  document.getElementById('theme-toggle').textContent = next === 'light' ? '☀️' : '🌙';
+  document.getElementById('theme-toggle').textContent = next === 'dark' ? '🌙' : '☀️';
   try { localStorage.setItem('guide-theme', next); } catch(e) {}
 }
-// Load saved theme
+// Load saved theme (default = light)
 (function() {
   try {
     const saved = localStorage.getItem('guide-theme');
-    if (saved === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      document.getElementById('theme-toggle').textContent = '☀️';
+    if (saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      const btn = document.getElementById('theme-toggle');
+      if (btn) btn.textContent = '🌙';
     }
   } catch(e) {}
 })();
