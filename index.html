@@ -361,15 +361,104 @@ details summary::before {
 details[open] summary::before { content: '▾ '; }
 details > div { padding: 0 18px 16px; color: var(--text-dim); font-size: 14px; }
 
-/* RESPONSIVE */
+/* ================================================
+   RESPONSIVE — Mobile first
+   Breakpoints: 480px (phone) · 768px (tablet) · 860px (sidebar)
+   ================================================ */
+
+/* --- UNIVERSAL FIXES (all sizes) --- */
+img, svg { max-width: 100%; height: auto; }
+table { word-break: break-word; }
+pre, code { word-break: break-all; word-wrap: break-word; }
+.diagram-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cmd-block { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cmd-block .cmd-body code { white-space: pre; }
+
+/* Wrap ALL tables in scroll container via CSS */
+table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; border-collapse: collapse; }
+thead, tbody, tfoot { display: table; width: 100%; }
+/* Restore table layout for content that needs it */
+.card table, .card-accent table { display: table; overflow-x: auto; }
+
+/* --- 860px: hide sidebar, collapse layout --- */
 @media (max-width: 860px) {
   #menu-toggle { display: block; }
-  aside { transform: translateX(-100%); }
-  aside.open { transform: translateX(0); }
-  main { margin-left: 0; padding: 32px 20px 80px; }
+  aside { transform: translateX(-100%); z-index: 95; }
+  aside.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,.4); }
+  main { margin-left: 0 !important; padding: 24px 16px 80px; max-width: 100%; }
+  footer { margin-left: 0; padding: 24px 16px; }
   .model-grid { grid-template-columns: 1fr; }
   .vocab-grid { grid-template-columns: 1fr; }
-  h1 { font-size: 28px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 21px; margin-top: 36px; }
+  /* Glossary panel: full width drawer on mobile */
+  #glossary-panel { width: 100%; max-width: 100%; border-left: none; border-top: 1px solid var(--border); }
+  /* Search box full width */
+  #search-box { width: 96vw; max-width: 96vw; }
+  /* Tables: enforce scroll */
+  table { display: block; overflow-x: auto; }
+}
+
+/* --- 768px: tablet adjustments --- */
+@media (max-width: 768px) {
+  header { padding: 0 12px; gap: 8px; }
+  .logo span { display: none; } /* hide subtitle to save space */
+  #search-wrap { gap: 6px; }
+  #search-btn kbd { display: none; } /* hide Ctrl+K hint */
+  #glossary-btn { padding: 6px 8px; font-size: 11px; }
+  #search-btn { padding: 6px 10px; font-size: 12px; }
+  #theme-toggle { padding: 6px 8px; }
+  /* Diagram SVGs: smaller base, still scroll if needed */
+  .diagram-container svg { min-width: 420px; }
+  /* Two-column grids collapse */
+  .error-row { grid-template-columns: 1fr; }
+  /* Code blocks */
+  pre { font-size: 12px; }
+  .cmd-block .cmd-body code { font-size: 11px; line-height: 1.7; }
+}
+
+/* --- 480px: phone --- */
+@media (max-width: 480px) {
+  main { padding: 16px 12px 80px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; }
+  h3 { font-size: 15px; }
+  /* Header: only show icon for glossary and theme on very small screens */
+  #glossary-btn { display: none; } /* glossary via menu instead */
+  /* Tip/warn/success boxes */
+  .tip-box, .warn-box, .success-box { font-size: 13px; padding: 13px 14px; }
+  /* Cards */
+  .card { padding: 14px; }
+  /* Steps */
+  ol.steps li { padding-left: 40px; font-size: 13px; }
+  ol.steps li::before { width: 28px; height: 28px; font-size: 12px; }
+  /* Details/summary */
+  details summary { font-size: 13px; padding: 12px 14px; }
+  /* Vocab grid already 1-col at 860, no change needed */
+  /* Tags */
+  .tag { font-size: 10px; }
+  /* Referral banner */
+  #referral-banner { bottom: 8px; right: 8px; left: 8px; width: auto; padding: 14px; }
+  #referral-banner .rb-title { font-size: 15px; }
+  #referral-banner .rb-text { font-size: 12px; }
+  /* Search input */
+  #search-input { font-size: 15px; } /* prevent zoom on iOS */
+  /* SVG diagrams: scroll on phone */
+  .diagram-container svg { min-width: 380px; }
+  /* CMD blocks */
+  .cmd-block .cmd-body code { font-size: 10.5px; }
+}
+
+/* --- Overlay when sidebar open on mobile --- */
+/* (overlay styles already in main 860px block above) */
+
+/* Progress bar stays above bottom nav on iOS Safari */
+#progress-bar-wrap { bottom: 0; bottom: env(safe-area-inset-bottom, 0); }
+
+/* Referral banner: above progress bar */
+#referral-banner { bottom: calc(8px + env(safe-area-inset-bottom, 0)); }
+@media (max-width: 500px) {
+  #referral-banner { bottom: calc(12px + env(safe-area-inset-bottom, 0)); right: 12px; left: 12px; width: auto; }
 }
 
 /* STEP LIST */
@@ -418,9 +507,7 @@ footer {
   font-size: 12px;
   text-align: center;
 }
-@media (max-width: 860px) {
-  footer { margin-left: 0; padding: 24px 20px; }
-}
+/* footer responsive handled in main media queries above */
 /* SEARCH */
 #theme-toggle {
   background: var(--surface-2); border: 1px solid var(--border);
@@ -536,9 +623,6 @@ footer {
 [data-theme="light"] #referral-banner .rb-copy { color: #fff; }
 #referral-banner .rb-copy:hover { background: var(--accent-dark); }
 #referral-banner .rb-copy.copied { background: var(--green); }
-@media (max-width: 500px) {
-  #referral-banner { bottom: 12px; right: 12px; left: 12px; width: auto; }
-}
 /* PROGRESS BAR */
 #progress-bar-wrap {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
@@ -644,7 +728,7 @@ body:hover #progress-label { opacity: 1; }
 </div>
 
 <header>
-  <button id="menu-toggle" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+  <button id="menu-toggle" onclick="openSidebar()" aria-label="Abrir menú">☰</button>
   <div class="logo">Guía Claude <span>De Cero a Experto · Julio 2026</span></div>
   <div id="search-wrap">
     <button id="glossary-btn" onclick="toggleGlossary()" title="Glosario de términos">📖 Glosario</button>
@@ -659,6 +743,9 @@ body:hover #progress-label { opacity: 1; }
     <div id="search-results"><div class="sr-empty">Escribe para buscar en todas las secciones</div></div>
   </div>
 </div>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
 
 <aside>
   <nav id="sidebar-nav">
@@ -698,7 +785,9 @@ body:hover #progress-label { opacity: 1; }
     <a href="#mcp">MCP y conectores</a>
     <a href="#skills">Skills y herramientas</a>
     <a href="#instalar-skills">Instalar skills de GitHub</a>
-    <a href="#github">GitHub: repositorios y proyectos</a>
+    <a href="#github-plataforma">GitHub: la plataforma</a>
+    <a href="#github">GitHub: repositorios y publicación</a>
+    <a href="#github-drive">GitHub + Google Drive</a>
     <a href="#nvidia-nim">NVIDIA NIM APIs</a>
     <a href="#cmd-basico">Terminal y CMD básico</a>
     <div class="section-label">Referencia</div>
@@ -4283,6 +4372,221 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
 </section>
 
 <!-- ============================================ -->
+<!-- GITHUB PLATAFORMA -->
+<!-- ============================================ -->
+<section id="github-plataforma">
+<h2>GitHub: qué es y para qué sirve</h2>
+
+<p><strong>GitHub</strong> es la plataforma en la nube más grande del mundo para guardar, compartir y colaborar en proyectos. Aunque nació para código, hoy la usa cualquier persona que necesite versionar archivos, publicar sitios web o compartir documentación — sin importar si sabe programar o no.</p>
+
+<p>Piénsalo como <strong>Google Drive pero con superpoderes</strong>: guarda tus archivos, recuerda cada cambio que hiciste, permite que otras personas colaboren, y puede publicar tu trabajo como página web automáticamente.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">GitHub vs. Google Drive — ¿en qué se diferencian?</text>
+
+  <!-- Headers -->
+  <rect x="30" y="35" width="300" height="32" rx="6" fill="rgba(100,181,246,.1)" stroke="#64b5f6"/>
+  <text x="180" y="57" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="13" font-weight="700">📁 Google Drive</text>
+  <rect x="370" y="35" width="300" height="32" rx="6" fill="rgba(212,145,94,.1)" stroke="#d4915e" stroke-width="2"/>
+  <text x="520" y="57" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="13" font-weight="700">🐙 GitHub</text>
+
+  <!-- Row 1 -->
+  <text x="40" y="90" fill="#999" font-family="DM Sans" font-size="11">✅ Guarda archivos en la nube</text>
+  <text x="380" y="90" fill="#999" font-family="DM Sans" font-size="11">✅ Guarda archivos en la nube</text>
+  <!-- Row 2 -->
+  <text x="40" y="110" fill="#999" font-family="DM Sans" font-size="11">⚠️ Historial limitado (30 días)</text>
+  <text x="380" y="110" fill="#6fbf73" font-family="DM Sans" font-size="11">✅ Historial completo para siempre</text>
+  <!-- Row 3 -->
+  <text x="40" y="130" fill="#999" font-family="DM Sans" font-size="11">❌ No publica páginas web</text>
+  <text x="380" y="130" fill="#6fbf73" font-family="DM Sans" font-size="11">✅ Publica sitios web gratis (Pages)</text>
+  <!-- Row 4 -->
+  <text x="40" y="150" fill="#999" font-family="DM Sans" font-size="11">⚠️ Colaboración básica</text>
+  <text x="380" y="150" fill="#6fbf73" font-family="DM Sans" font-size="11">✅ Colaboración con revisión de cambios</text>
+  <!-- Row 5 -->
+  <text x="40" y="170" fill="#999" font-family="DM Sans" font-size="11">❌ No tiene buscador de proyectos</text>
+  <text x="380" y="170" fill="#6fbf73" font-family="DM Sans" font-size="11">✅ 420M+ repos públicos explorables</text>
+  <!-- Row 6 -->
+  <text x="40" y="190" fill="#6fbf73" font-family="DM Sans" font-size="11">✅ Sin comandos, todo visual</text>
+  <text x="380" y="190" fill="#999" font-family="DM Sans" font-size="11">⚠️ Requiere aprender comandos básicos</text>
+</svg>
+</div>
+
+<h3>¿Quiénes usan GitHub y para qué?</h3>
+<table>
+<thead><tr><th>Tipo de usuario</th><th>Cómo lo usa</th><th>Ejemplo concreto</th></tr></thead>
+<tbody>
+<tr><td><strong>Programadores</strong></td><td>Guardar y compartir código, colaborar en equipo</td><td>El código de Linux, React, Python — todo está en GitHub</td></tr>
+<tr><td><strong>Diseñadores</strong></td><td>Publicar portafolios como sitio web gratuito</td><td>portfolio.github.io con sus proyectos</td></tr>
+<tr><td><strong>Escritores / documentadores</strong></td><td>Versionear guías, manuales, documentación</td><td>Esta guía de Claude está publicada en GitHub Pages</td></tr>
+<tr><td><strong>Equipos de trabajo</strong></td><td>Colaborar en proyectos con historial de quién cambió qué</td><td>Equipo de marketing trabajando el mismo documento</td></tr>
+<tr><td><strong>Estudiantes</strong></td><td>Guardar proyectos, mostrar portafolio a empleadores</td><td>Perfil de GitHub como CV técnico</td></tr>
+<tr><td><strong>Investigadores</strong></td><td>Publicar datasets, scripts de análisis</td><td>Papers científicos con código reproducible</td></tr>
+</tbody>
+</table>
+
+<h3>Las 5 cosas más importantes de GitHub</h3>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="14">Lo que puedes hacer en GitHub</text>
+
+  <!-- 1 Repos -->
+  <rect x="20" y="38" width="205" height="115" rx="10" fill="#1a1a1a" stroke="#d4915e" stroke-width="2"/>
+  <text x="122" y="65" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="22">📦</text>
+  <text x="122" y="85" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="12" font-weight="700">Repositorios</text>
+  <text x="122" y="103" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Carpetas de proyecto</text>
+  <text x="122" y="118" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">con historial completo</text>
+  <text x="122" y="143" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">github.com/tu-usuario/repo</text>
+
+  <!-- 2 Pages -->
+  <rect x="247" y="38" width="205" height="115" rx="10" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="349" y="65" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="22">🌐</text>
+  <text x="349" y="85" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="12" font-weight="700">GitHub Pages</text>
+  <text x="349" y="103" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Hosting gratuito para</text>
+  <text x="349" y="118" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">sitios web HTML/CSS</text>
+  <text x="349" y="143" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">usuario.github.io/proyecto</text>
+
+  <!-- 3 Explore -->
+  <rect x="475" y="38" width="205" height="115" rx="10" fill="#1a1a1a" stroke="#6fbf73"/>
+  <text x="577" y="65" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="22">🔭</text>
+  <text x="577" y="85" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="12" font-weight="700">Explorar</text>
+  <text x="577" y="103" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">420M+ repositorios</text>
+  <text x="577" y="118" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">públicos disponibles</text>
+  <text x="577" y="143" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">github.com/explore</text>
+
+  <!-- 4 Actions -->
+  <rect x="133" y="178" width="205" height="115" rx="10" fill="#1a1a1a" stroke="#ffd54f"/>
+  <text x="235" y="205" text-anchor="middle" fill="#ffd54f" font-family="DM Sans" font-size="22">⚡</text>
+  <text x="235" y="225" text-anchor="middle" fill="#ffd54f" font-family="DM Sans" font-size="12" font-weight="700">GitHub Actions</text>
+  <text x="235" y="243" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Automatizar tareas</text>
+  <text x="235" y="258" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">al hacer push</text>
+  <text x="235" y="283" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">Publica automáticamente al guardar</text>
+
+  <!-- 5 Copilot -->
+  <rect x="362" y="178" width="205" height="115" rx="10" fill="#1a1a1a" stroke="#b39ddb"/>
+  <text x="464" y="205" text-anchor="middle" fill="#b39ddb" font-family="DM Sans" font-size="22">🤖</text>
+  <text x="464" y="225" text-anchor="middle" fill="#b39ddb" font-family="DM Sans" font-size="12" font-weight="700">GitHub Copilot</text>
+  <text x="464" y="243" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">IA integrada para</text>
+  <text x="464" y="258" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">asistir al escribir código</text>
+  <text x="464" y="283" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">Complemento de Claude Code</text>
+</svg>
+</div>
+
+<h3>Interfaz de GitHub — qué ves cuando abres un repositorio</h3>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <text x="350" y="20" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="13">Mockup: anatomía de un repositorio en GitHub</text>
+
+  <!-- Browser chrome -->
+  <rect x="10" y="32" width="680" height="22" rx="4 4 0 0" fill="#2d2d2d"/>
+  <circle cx="28" cy="43" r="5" fill="#ff5f56"/>
+  <circle cx="46" cy="43" r="5" fill="#ffbd2e"/>
+  <circle cx="64" cy="43" r="5" fill="#27c93f"/>
+  <rect x="120" y="35" width="400" height="14" rx="7" fill="#3d3d3d"/>
+  <text x="320" y="46" text-anchor="middle" fill="#999" font-family="JetBrains Mono" font-size="9">github.com / tu-usuario / guia-claude</text>
+
+  <!-- Main area -->
+  <rect x="10" y="54" width="680" height="298" fill="var(--surface)" stroke="var(--border)"/>
+
+  <!-- Repo title bar -->
+  <rect x="10" y="54" width="680" height="38" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="30" y="79" fill="var(--accent)" font-family="DM Sans" font-size="13" font-weight="600">🐙 tu-usuario / guia-claude</text>
+  <rect x="530" y="62" width="60" height="20" rx="4" fill="rgba(100,181,246,.15)" stroke="#64b5f6"/>
+  <text x="560" y="76" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="10">⭐ Star</text>
+  <rect x="600" y="62" width="80" height="20" rx="4" fill="rgba(111,191,115,.15)" stroke="#6fbf73"/>
+  <text x="640" y="76" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="10">Code ▼</text>
+
+  <!-- Tab bar -->
+  <rect x="10" y="92" width="680" height="26" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="38" y="109" fill="var(--accent)" font-family="DM Sans" font-size="10" font-weight="700">&lt;&gt; Code</text>
+  <text x="110" y="109" fill="#999" font-family="DM Sans" font-size="10">⚠ Issues</text>
+  <text x="165" y="109" fill="#999" font-family="DM Sans" font-size="10">⛙ Pull requests</text>
+  <text x="268" y="109" fill="#999" font-family="DM Sans" font-size="10">⚡ Actions</text>
+  <text x="330" y="109" fill="#999" font-family="DM Sans" font-size="10">⚙ Settings</text>
+
+  <!-- Branch info -->
+  <text x="30" y="135" fill="#999" font-family="DM Sans" font-size="10">🔀 main ▾ · 12 commits</text>
+  <rect x="560" y="124" width="120" height="20" rx="4" fill="rgba(212,145,94,.1)" stroke="var(--border)"/>
+  <text x="620" y="138" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="10">+ Add file ▾</text>
+
+  <!-- Files list -->
+  <rect x="10" y="148" width="680" height="18" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="30" y="161" fill="#64b5f6" font-family="DM Sans" font-size="10">📁 .github/workflows</text>
+  <text x="420" y="161" fill="#666" font-family="DM Sans" font-size="9">Configuración de GitHub Actions</text>
+  <text x="600" y="161" fill="#999" font-family="DM Sans" font-size="9">hace 2 días</text>
+
+  <rect x="10" y="166" width="680" height="18" fill="var(--surface)" stroke="var(--border)"/>
+  <text x="30" y="179" fill="#e8e8e8" font-family="DM Sans" font-size="10">📄 index.html</text>
+  <text x="420" y="179" fill="#666" font-family="DM Sans" font-size="9">Agrego módulo GitHub</text>
+  <text x="600" y="179" fill="#999" font-family="DM Sans" font-size="9">hace 1 hora</text>
+
+  <rect x="10" y="184" width="680" height="18" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="30" y="197" fill="#e8e8e8" font-family="DM Sans" font-size="10">📄 README.md</text>
+  <text x="420" y="197" fill="#666" font-family="DM Sans" font-size="9">Versión inicial de la guía</text>
+  <text x="600" y="197" fill="#999" font-family="DM Sans" font-size="9">hace 5 días</text>
+
+  <!-- Labels pointing to elements -->
+  <line x1="195" y1="162" x2="195" y2="218" stroke="rgba(212,145,94,.4)" stroke-width="1" stroke-dasharray="3"/>
+  <rect x="30" y="218" width="155" height="30" rx="4" fill="rgba(212,145,94,.08)" stroke="rgba(212,145,94,.3)"/>
+  <text x="107" y="232" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="9" font-weight="600">① Lista de archivos</text>
+  <text x="107" y="243" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">con historial de cambios</text>
+
+  <line x1="620" y1="162" x2="620" y2="218" stroke="rgba(100,181,246,.4)" stroke-width="1" stroke-dasharray="3"/>
+  <rect x="520" y="218" width="165" height="30" rx="4" fill="rgba(100,181,246,.08)" stroke="rgba(100,181,246,.3)"/>
+  <text x="602" y="232" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="9" font-weight="600">② Cuándo fue el último cambio</text>
+  <text x="602" y="243" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">y quién lo hizo</text>
+
+  <!-- README preview -->
+  <rect x="10" y="256" width="680" height="94" fill="var(--surface)" stroke="var(--border)"/>
+  <text x="30" y="276" fill="#999" font-family="DM Sans" font-size="10" font-weight="600">📋 README.md</text>
+  <text x="30" y="295" fill="var(--accent)" font-family="DM Sans" font-size="12" font-weight="700"># Guía Claude — De Cero a Experto</text>
+  <text x="30" y="312" fill="#999" font-family="DM Sans" font-size="10">Guía completa en español para aprender a usar Claude, Proyectos y Cowork.</text>
+  <text x="30" y="327" fill="#999" font-family="DM Sans" font-size="10">Pensada para equipos que parten desde cero.</text>
+  <text x="30" y="342" fill="#666" font-family="DM Sans" font-size="9">③ El README es lo primero que ve alguien cuando visita tu repositorio — es la "portada"</text>
+</svg>
+</div>
+
+<h3>Qué puedes encontrar en GitHub</h3>
+<p>GitHub es una vasta comunidad open-source. Puedes explorar repositorios, temas, código, personas y organizaciones que pueden inspirar tu trabajo o apoyar tu aprendizaje. Esto incluye:</p>
+
+<table>
+<thead><tr><th>Categoría</th><th>Qué encontrarás</th><th>Cómo buscarlo</th></tr></thead>
+<tbody>
+<tr><td><strong>Skills de Claude</strong></td><td>Paquetes de instrucciones para ampliar Claude</td><td>Buscar: <code>claude skills</code> en github.com</td></tr>
+<tr><td><strong>SDKs oficiales</strong></td><td>Librerías para usar la API de Claude, NVIDIA, OpenAI</td><td>Buscar: <code>anthropics</code> en github.com</td></tr>
+<tr><td><strong>Plantillas</strong></td><td>Proyectos listos para usar como base</td><td>Buscar: <code>template</code> + tu tema</td></tr>
+<tr><td><strong>Herramientas IA</strong></td><td>Agentes, automatizaciones, integraciones MCP</td><td>github.com/topics/claude</td></tr>
+<tr><td><strong>Proyectos educativos</strong></td><td>Cursos, tutoriales, notebooks interactivos</td><td>Buscar: <code>curso</code> o <code>tutorial</code></td></tr>
+<tr><td><strong>Guías y documentación</strong></td><td>Como esta guía — proyectos de documentación pública</td><td>github.com/explore</td></tr>
+</tbody>
+</table>
+
+<h3>Tu perfil de GitHub — el CV del siglo XXI</h3>
+<p>Puedes poner una estrella a repositorios y temas para guardarlos fácilmente. Seguir personas u organizaciones para mantenerte actualizado en sus actividades. Tu perfil público muestra todos tus repositorios y contribuciones — muchos empleadores lo revisan antes de una entrevista.</p>
+
+<div class="tip-box">
+<strong>Empieza explorando:</strong> Ve a <a href="https://github.com/explore" target="_blank">github.com/explore</a> — ahí están los proyectos más populares y tendencias. Ve a <a href="https://github.com/topics/claude" target="_blank">github.com/topics/claude</a> para encontrar todo lo relacionado con Claude. Haz clic en ⭐ en los repos que uses — es como "guardar en favoritos".
+</div>
+
+<details>
+<summary>🎯 Ejercicio: Explora GitHub en 5 minutos</summary>
+<div>
+<ol class="steps">
+  <li>Ve a <a href="https://github.com/explore" target="_blank">github.com/explore</a>.</li>
+  <li>Busca <code>claude ai</code> en la barra de búsqueda. Observa cuántos proyectos hay.</li>
+  <li>Entra al repo <a href="https://github.com/anthropics/courses" target="_blank">anthropics/courses</a>. Lee el README. ¿Qué contiene?</li>
+  <li>Haz clic en ⭐ Star en ese repo para guardarlo en tus favoritos.</li>
+  <li>Ve a <a href="https://github.com/topics/claude" target="_blank">github.com/topics/claude</a> y marca otros 2 repos interesantes con estrella.</li>
+  <li>Visita tu perfil en <code>github.com/tu-usuario</code> — verás tu actividad reciente.</li>
+</ol>
+<p style="font-size:13px;color:var(--text-dim)">Ya tienes tu primera colección de recursos en GitHub. Cada estrella es un marcador que puedes consultar en <code>github.com/stars</code>.</p>
+</div>
+</details>
+</section>
+
+<!-- ============================================ -->
 <!-- GITHUB -->
 <!-- ============================================ -->
 <section id="github">
@@ -4516,6 +4820,324 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
   <li>Crea un repo en <a href="https://github.com/new" target="_blank">github.com/new</a> con el mismo nombre.</li>
   <li>Copia y ejecuta los dos comandos que GitHub te muestra en pantalla (<code>git remote add origin ...</code> y <code>git push</code>).</li>
   <li>Recarga GitHub — tus archivos ya están en la nube.</li>
+</ol>
+</div>
+</details>
+</section>
+
+<!-- ============================================ -->
+<!-- GITHUB + GOOGLE DRIVE -->
+<!-- ============================================ -->
+<section id="github-drive">
+<h2>Caso real: GitHub + Google Drive sincronizados</h2>
+
+<p>Esta sección documenta un flujo de trabajo real — el mismo que se usó para mantener esta guía actualizada. Si tienes Google Drive sincronizado en tu computadora (con la app de escritorio de Google Drive), puedes convertir esa carpeta en un repositorio de GitHub y publicar automáticamente en GitHub Pages cada vez que guardes un archivo.</p>
+
+<div class="card card-accent">
+<h3 style="margin-top:0">¿Por qué combinar Google Drive con GitHub?</h3>
+<table style="margin-bottom:0">
+<thead><tr><th>Google Drive solo</th><th>Google Drive + GitHub</th></tr></thead>
+<tbody>
+<tr><td>Editas y guardas en la nube</td><td>Editas en Drive, publicas en la web automáticamente</td></tr>
+<tr><td>Solo tú (o invitados) ven el archivo</td><td>Cualquiera puede ver tu sitio en la web</td></tr>
+<tr><td>Sin historial técnico de cambios</td><td>Historial completo de qué cambió y cuándo</td></tr>
+<tr><td>No tiene hosting web</td><td>GitHub Pages publica el HTML como sitio</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Requisitos antes de empezar</h3>
+<div class="card">
+<table>
+<thead><tr><th>Requisito</th><th>Cómo verificarlo</th></tr></thead>
+<tbody>
+<tr><td>✅ Cuenta de GitHub</td><td>Tienes acceso a github.com</td></tr>
+<tr><td>✅ Git instalado</td><td>En terminal: <code>git --version</code> muestra un número</td></tr>
+<tr><td>✅ Google Drive app de escritorio</td><td>Tienes una carpeta local sincronizada (ej: <code>I:\Mi unidad\</code>)</td></tr>
+<tr><td>✅ Repositorio creado en GitHub</td><td>Repo público con GitHub Pages habilitado</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Paso 1: Conectar la carpeta de Google Drive con el repo</h3>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">PowerShell — desde tu carpeta de Google Drive</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="comment"># Navega a tu carpeta en Google Drive</span><br>
+      <span class="prompt">PS> </span>cd "I:\Mi unidad\Guia_Claude"<br><br>
+
+      <span class="comment"># Opción A: Carpeta vacía — clona el repo dentro</span><br>
+      <span class="prompt">PS> </span>git clone https://github.com/tu-usuario/guia-claude.git .<br>
+      <span class="output">Cloning into '.'...</span><br><br>
+
+      <span class="comment"># Opción B: Carpeta con archivos — inicializa y conecta</span><br>
+      <span class="prompt">PS> </span>git init<br>
+      <span class="prompt">PS> </span>git remote add origin https://github.com/tu-usuario/guia-claude.git<br>
+      <span class="prompt">PS> </span>git pull origin main
+    </code>
+  </div>
+</div>
+
+<div class="warn-box">
+<strong>Error frecuente:</strong> <code>fatal: destination path already exists and is not an empty directory</code><br>
+<strong>Solución:</strong> Si la carpeta ya tiene archivos, usa la Opción B (git init + git remote add).
+</div>
+
+<h3>Paso 2: Configurar tu identidad en Git (solo una vez)</h3>
+
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">Configurar nombre y email</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      <span class="prompt">PS> </span>git config --global user.name "Tu Nombre"<br>
+      <span class="prompt">PS> </span>git config --global user.email "tu@email.com"<br><br>
+      <span class="comment"># Solo se hace UNA vez en toda la computadora</span>
+    </code>
+  </div>
+</div>
+
+<h3>Paso 3: Personal Access Token — autenticarte con GitHub</h3>
+<p>Si iniciaste sesión en GitHub con Google (OAuth), Git no puede usar tu contraseña — necesitas un token. Esto es un paso que confunde a muchos.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <defs><marker id="arrPAT" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#d4915e"/></marker></defs>
+  <text x="350" y="18" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="13">Cómo obtener el Personal Access Token — paso a paso visual</text>
+
+  <rect x="10" y="30" width="135" height="130" rx="8" fill="#1a1a1a" stroke="#333"/>
+  <text x="77" y="52" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9" font-weight="600">① Tu foto de perfil</text>
+  <rect x="30" y="60" width="95" height="14" rx="3" fill="#2d2d2d"/>
+  <text x="77" y="71" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="8">Settings</text>
+  <rect x="30" y="80" width="95" height="14" rx="3" fill="rgba(212,145,94,.1)" stroke="#d4915e"/>
+  <text x="77" y="91" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="8">→ Developer settings</text>
+  <text x="77" y="115" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">→ Personal access</text>
+  <text x="77" y="128" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">tokens (classic)</text>
+  <text x="77" y="148" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="8">→ Generate new token</text>
+  <line x1="147" y1="95" x2="185" y2="95" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrPAT)"/>
+
+  <rect x="190" y="30" width="160" height="130" rx="8" fill="#1a1a1a" stroke="#333"/>
+  <text x="270" y="52" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9" font-weight="600">② Configurar el token</text>
+  <text x="205" y="72" fill="#666" font-family="DM Sans" font-size="8">Note: Mi_Proyecto_Sync</text>
+  <text x="205" y="87" fill="#666" font-family="DM Sans" font-size="8">Expiration: 90 days</text>
+  <rect x="205" y="95" width="130" height="14" rx="3" fill="rgba(111,191,115,.1)" stroke="#6fbf73"/>
+  <text x="270" y="106" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="8">✅ Marcar: repo + workflow</text>
+  <text x="205" y="125" fill="#666" font-family="DM Sans" font-size="8">→ Generate token</text>
+  <line x1="352" y1="95" x2="390" y2="95" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrPAT)"/>
+
+  <rect x="395" y="30" width="155" height="130" rx="8" fill="#242424" stroke="#d4915e" stroke-width="2"/>
+  <text x="472" y="52" text-anchor="middle" fill="#d4915e" font-family="DM Sans" font-size="9" font-weight="600">③ Tu token aparece</text>
+  <rect x="412" y="62" width="120" height="20" rx="4" fill="#0d1117"/>
+  <text x="472" y="76" text-anchor="middle" fill="#ffd54f" font-family="JetBrains Mono" font-size="9">ghp_xxxxxxxxxxxxx</text>
+  <text x="472" y="102" text-anchor="middle" fill="#e57373" font-family="DM Sans" font-size="9" font-weight="600">⚠ Solo aparece UNA vez</text>
+  <text x="472" y="118" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">Cópialo inmediatamente</text>
+  <text x="472" y="133" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">Guárdalo como contraseña</text>
+  <line x1="552" y1="95" x2="590" y2="95" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrPAT)"/>
+
+  <rect x="595" y="30" width="100" height="130" rx="8" fill="#1a1a1a" stroke="#6fbf73"/>
+  <text x="645" y="60" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="9" font-weight="600">④ Usarlo</text>
+  <text x="645" y="82" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">Cuando Git pida</text>
+  <text x="645" y="96" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="8">contraseña, pega</text>
+  <text x="645" y="110" text-anchor="middle" fill="#ffd54f" font-family="JetBrains Mono" font-size="8">ghp_xxx...</text>
+  <text x="645" y="128" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="7">en vez de tu password</text>
+</svg>
+</div>
+
+<div class="warn-box">
+<strong>El token es tu contraseña de Git.</strong> Guárdalo en un gestor de contraseñas o en un bloc de notas seguro. Si lo pierdes, debes generar uno nuevo en <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a>. No tiene nada que ver con la contraseña de tu cuenta de GitHub.
+</div>
+
+<h3>Paso 4: El flujo de sincronización diaria</h3>
+<p>Una vez configurado, estos tres comandos son todo lo que necesitas cada vez que edites tu guía o proyecto:</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <defs><marker id="arrSyn" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#d4915e"/></marker></defs>
+
+  <rect x="10" y="25" width="180" height="75" rx="8" fill="#242424" stroke="#6fbf73" stroke-width="2"/>
+  <text x="100" y="50" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="14" font-weight="700">git add .</text>
+  <text x="100" y="68" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Marca TODOS los</text>
+  <text x="100" y="82" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">cambios para guardar</text>
+  <line x1="195" y1="62" x2="225" y2="62" stroke="#d4915e" stroke-width="2" marker-end="url(#arrSyn)"/>
+
+  <rect x="230" y="25" width="240" height="75" rx="8" fill="#242424" stroke="#ffd54f" stroke-width="2"/>
+  <text x="350" y="47" text-anchor="middle" fill="#ffd54f" font-family="JetBrains Mono" font-size="12" font-weight="700">git commit -m "..."</text>
+  <text x="350" y="65" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">Crea la "foto" de los cambios</text>
+  <text x="350" y="80" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="10">El mensaje describe qué hiciste</text>
+  <line x1="475" y1="62" x2="505" y2="62" stroke="#d4915e" stroke-width="2" marker-end="url(#arrSyn)"/>
+
+  <rect x="510" y="25" width="180" height="75" rx="8" fill="#242424" stroke="#d4915e" stroke-width="2"/>
+  <text x="600" y="47" text-anchor="middle" fill="#d4915e" font-family="JetBrains Mono" font-size="12" font-weight="700">git push</text>
+  <text x="600" y="65" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="10">Sube a GitHub →</text>
+  <text x="600" y="80" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="10">Pages actualiza en 60s</text>
+
+  <text x="350" y="112" text-anchor="middle" fill="#666" font-family="DM Sans" font-size="9">⚠ En PowerShell NO uses &amp;&amp; para encadenar — ejecuta cada comando por separado</text>
+</svg>
+</div>
+
+<h3>Errores que probablemente encontrarás (y cómo resolverlos)</h3>
+<p>Estos son errores reales que aparecen al hacer este flujo por primera vez. Cada uno tiene solución exacta.</p>
+
+<table>
+<thead><tr><th style="width:35%">Error</th><th style="width:30%">Por qué ocurre</th><th style="width:35%">Solución exacta</th></tr></thead>
+<tbody>
+<tr>
+  <td><code>src refspec main does not match any</code></td>
+  <td>Git creó la rama como <code>master</code> pero GitHub espera <code>main</code></td>
+  <td><pre style="margin:4px 0;font-size:11px">git branch -M main
+git push origin main</pre></td>
+</tr>
+<tr>
+  <td><code>failed to push some refs to origin</code></td>
+  <td>GitHub tiene cambios que tú no tienes localmente</td>
+  <td><pre style="margin:4px 0;font-size:11px">git fetch origin
+git reset --hard origin/main
+git pull origin main</pre></td>
+</tr>
+<tr>
+  <td>El token (<code>&&</code>) no funciona en PowerShell</td>
+  <td>PowerShell no reconoce <code>&&</code> como separador de comandos</td>
+  <td>Ejecuta cada comando por separado, uno a la vez. Nunca encadenes con <code>&&</code> en PowerShell.</td>
+</tr>
+<tr>
+  <td><code>Authentication failed</code> o <code>access denied</code></td>
+  <td>Token expirado o no configurado</td>
+  <td>Genera un nuevo token en github.com/settings/tokens. Cuando Git pida password, pega el token <code>ghp_xxx...</code></td>
+</tr>
+<tr>
+  <td>GitHub Pages no se actualiza</td>
+  <td>El workflow no se ejecutó o Pages no está configurado</td>
+  <td>Ir a repo → Actions (pestaña) → verificar que el último workflow fue exitoso (✅). Luego esperar 60 segundos y limpiar caché del navegador.</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Automatizar con un script (doble clic y listo)</h3>
+<p>Si no quieres escribir tres comandos cada vez, puedes crear un script que haga todo con doble clic.</p>
+
+<details>
+<summary>🪟 Windows — archivo sync.bat</summary>
+<div>
+<p>Crea un archivo llamado <code>sync.bat</code> en la raíz de tu carpeta con este contenido:</p>
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">sync.bat — haz doble clic para sincronizar</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      @echo off<br>
+      chcp 65001 &gt;nul<br>
+      echo.<br>
+      echo Sincronizando con GitHub...<br>
+      echo.<br>
+      cd /d "I:\Mi unidad\Guia_Claude"<br>
+      git add .<br>
+      git commit -m "Actualizar [%date%]"<br>
+      git push origin main<br>
+      if %errorlevel% equ 0 (<br>
+      &nbsp;&nbsp;echo ✅ Publicado en GitHub Pages<br>
+      ) else (<br>
+      &nbsp;&nbsp;echo ❌ Error - revisa el mensaje arriba<br>
+      )<br>
+      timeout /t 5
+    </code>
+  </div>
+</div>
+<p style="font-size:13px;color:var(--text-dim);margin-top:8px"><strong>Uso:</strong> Haz doble clic en <code>sync.bat</code> y espera 5 segundos. Si ves ✅, tu sitio estará actualizado en 60 segundos.</p>
+</div>
+</details>
+
+<details>
+<summary>🍎 macOS — archivo sync.sh</summary>
+<div>
+<p>Crea un archivo <code>sync.sh</code> en la raíz de tu carpeta:</p>
+<div class="cmd-block">
+  <div class="cmd-header">
+    <div class="cmd-dot" style="background:#ff5f56"></div>
+    <div class="cmd-dot" style="background:#ffbd2e"></div>
+    <div class="cmd-dot" style="background:#27c93f"></div>
+    <span style="margin-left:8px">sync.sh — ejecuta en terminal: bash sync.sh</span>
+  </div>
+  <div class="cmd-body">
+    <code>
+      #!/bin/bash<br>
+      echo "Sincronizando con GitHub..."<br>
+      git add .<br>
+      git commit -m "Actualizar $(date '+%Y-%m-%d %H:%M')"<br>
+      git push origin main<br>
+      echo "✅ Publicado. El sitio se actualiza en ~60 segundos."
+    </code>
+  </div>
+</div>
+</div>
+</details>
+
+<h3>Flujo completo de extremo a extremo</h3>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+  <defs><marker id="arrFull" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#d4915e"/></marker></defs>
+  <text x="350" y="18" text-anchor="middle" fill="#d4915e" font-family="DM Serif Display" font-size="13">De editar en Drive a publicado en la web</text>
+
+  <rect x="220" y="32" width="260" height="45" rx="8" fill="#1a1a1a" stroke="#64b5f6"/>
+  <text x="350" y="52" text-anchor="middle" fill="#64b5f6" font-family="DM Sans" font-size="11" font-weight="600">📝 1. Editas index.html en Google Drive</text>
+  <text x="350" y="68" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">I:\Mi unidad\Guia_Claude\index.html</text>
+  <line x1="350" y1="77" x2="350" y2="100" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrFull)"/>
+
+  <rect x="220" y="105" width="260" height="45" rx="8" fill="#1a1a1a" stroke="#ffd54f"/>
+  <text x="350" y="125" text-anchor="middle" fill="#ffd54f" font-family="DM Sans" font-size="11" font-weight="600">💻 2. Abres PowerShell en esa carpeta</text>
+  <text x="350" y="141" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">cd "I:\Mi unidad\Guia_Claude"</text>
+  <line x1="350" y1="150" x2="350" y2="173" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrFull)"/>
+
+  <rect x="220" y="178" width="260" height="55" rx="8" fill="#242424" stroke="#6fbf73" stroke-width="2"/>
+  <text x="350" y="198" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="11" font-weight="600">⚡ 3. Ejecutas los 3 comandos</text>
+  <text x="350" y="215" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="10">git add .</text>
+  <text x="350" y="229" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="10">git commit -m "Cambio"</text>
+  <text x="350" y="219" text-anchor="middle" fill="#6fbf73" font-family="JetBrains Mono" font-size="10">              git push</text>
+  <line x1="350" y1="233" x2="350" y2="255" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrFull)"/>
+
+  <rect x="220" y="260" width="260" height="40" rx="8" fill="#1a1a1a" stroke="#b39ddb"/>
+  <text x="350" y="278" text-anchor="middle" fill="#b39ddb" font-family="DM Sans" font-size="11" font-weight="600">🤖 4. GitHub Actions se activa solo</text>
+  <text x="350" y="293" text-anchor="middle" fill="#999" font-family="DM Sans" font-size="9">Detecta el push y ejecuta el workflow</text>
+  <line x1="350" y1="300" x2="350" y2="318" stroke="#d4915e" stroke-width="1.5" marker-end="url(#arrFull)"/>
+
+  <rect x="160" y="323" width="380" height="15" rx="4" fill="rgba(111,191,115,.15)" stroke="#6fbf73"/>
+  <text x="350" y="334" text-anchor="middle" fill="#6fbf73" font-family="DM Sans" font-size="10" font-weight="600">🌐 5. Tu sitio en tu-usuario.github.io está actualizado en ~60 seg</text>
+</svg>
+</div>
+
+<div class="success-box">
+<strong>Una vez configurado, el flujo es exactamente esto:</strong> editar el archivo → doble clic en sync.bat → esperar 60 segundos → tu sitio está actualizado. Sin abrir GitHub, sin subir archivos manualmente, sin nada más.
+</div>
+
+<details>
+<summary>🎯 Ejercicio: Configura tu flujo Drive + GitHub (30 minutos)</summary>
+<div>
+<ol class="steps">
+  <li>Asegúrate de tener Git instalado (<code>git --version</code> en PowerShell).</li>
+  <li>Crea un repo en <a href="https://github.com/new" target="_blank">github.com/new</a> llamado <code>guia-claude</code>. Público.</li>
+  <li>Activa GitHub Pages: Settings → Pages → main / root → Save.</li>
+  <li>Abre PowerShell en tu carpeta de Google Drive: <code>cd "I:\Mi unidad\Guia_Claude"</code></li>
+  <li>Ejecuta: <code>git init</code></li>
+  <li>Ejecuta: <code>git remote add origin https://github.com/TU-USUARIO/guia-claude.git</code></li>
+  <li>Si es la primera vez: <code>git branch -M main</code></li>
+  <li>Genera un Personal Access Token en github.com/settings/tokens. Escoge: repo + workflow.</li>
+  <li>Ejecuta los 3 comandos. Cuando pida contraseña, pega el token.</li>
+  <li>Ve a <code>TU-USUARIO.github.io/guia-claude</code> — tu guía está en línea.</li>
 </ol>
 </div>
 </details>
@@ -5612,11 +6234,24 @@ function updateActive() {
 window.addEventListener('scroll', updateActive);
 updateActive();
 
-// Close mobile sidebar on link click
-navLinks.forEach(a => {
-  a.addEventListener('click', () => {
-    document.querySelector('aside').classList.remove('open');
-  });
+// ====== SIDEBAR (mobile) ======
+function openSidebar() {
+  document.querySelector('aside').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  document.querySelector('aside').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+// Close mobile sidebar on nav link click
+document.querySelectorAll('aside nav a').forEach(a => {
+  a.addEventListener('click', closeSidebar);
+});
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSidebar();
 });
 
 // ====== REFERRAL BANNER ======
