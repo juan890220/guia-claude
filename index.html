@@ -371,18 +371,13 @@ details > div { padding: 0 18px 16px; color: var(--text-dim); font-size: 14px; }
 
 /* --- UNIVERSAL FIXES (all sizes) --- */
 img, svg { max-width: 100%; height: auto; }
-table { word-break: break-word; }
 pre, code { word-break: break-all; word-wrap: break-word; }
 .diagram-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cmd-block { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cmd-block .cmd-body code { white-space: pre; }
 
-/* Wrap ALL tables in scroll container via CSS */
-/* Tables: responsive scroll via wrapper */
+/* Tables: horizontal scroll without breaking layout */
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-/* Direct fix: tables in main content scroll */
-main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; border-collapse: collapse; }
-main table thead, main table tbody, main table tfoot { display: table; width: 100%; }
 
 /* --- 860px: hide sidebar, collapse layout --- */
 @media (max-width: 860px) {
@@ -738,7 +733,7 @@ body:hover #progress-label { opacity: 1; }
 </div>
 
 <header>
-  <button id="menu-toggle" onclick="openSidebar()" aria-label="Abrir menú">☰</button>
+  <button id="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
   <div class="logo">Guía Claude <span>De Cero a Experto · Julio 2026</span></div>
   <div id="search-wrap">
     <button id="glossary-btn" onclick="toggleGlossary()" title="Glosario de términos">📖 Glosario</button>
@@ -6249,20 +6244,25 @@ function openSidebar() {
   document.querySelector('aside').classList.add('open');
   document.getElementById('sidebar-overlay').classList.add('active');
   document.body.style.overflow = 'hidden';
+  document.getElementById('menu-toggle').setAttribute('aria-expanded', 'true');
 }
 function closeSidebar() {
   document.querySelector('aside').classList.remove('open');
   document.getElementById('sidebar-overlay').classList.remove('active');
   document.body.style.overflow = '';
+  document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
 }
-// Close mobile sidebar on nav link click
+function toggleSidebar() {
+  const isOpen = document.querySelector('aside').classList.contains('open');
+  isOpen ? closeSidebar() : openSidebar();
+}
+// Close on nav link click
 document.querySelectorAll('aside nav a').forEach(a => {
-  a.addEventListener('click', closeSidebar);
+  a.addEventListener('click', () => {
+    if (window.innerWidth <= 860) closeSidebar();
+  });
 });
-// Close on Escape
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeSidebar();
-});
+// Escape handled in global keydown below
 
 // ====== REFERRAL BANNER ======
 (function() {
@@ -6383,14 +6383,26 @@ function toggleGlossary() {
   // Adjust main padding
   document.querySelector('main').style.marginRight = isOpen ? '320px' : '';
 }
-// Close glossary on escape
+// ====== GLOBAL KEYBOARD HANDLER (single listener) ======
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    const panel = document.getElementById('glossary-panel');
-    if (panel && panel.classList.contains('open')) {
-      panel.classList.remove('open');
+    // Close sidebar if open
+    if (document.querySelector('aside').classList.contains('open')) {
+      closeSidebar();
+    }
+    // Close glossary if open
+    const gPanel = document.getElementById('glossary-panel');
+    if (gPanel && gPanel.classList.contains('open')) {
+      gPanel.classList.remove('open');
       document.querySelector('main').style.marginRight = '';
     }
+    // Close search if open
+    closeSearch();
+  }
+  // Ctrl+K opens search
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    openSearch();
   }
 });
 
@@ -6448,11 +6460,7 @@ function closeSearch() {
   document.getElementById('search-modal').classList.remove('open');
 }
 
-// Keyboard shortcut
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
-  if (e.key === 'Escape') closeSearch();
-});
+// Keyboard shortcuts handled in global keydown listener above
 
 function doSearch(q) {
   const res = document.getElementById('search-results');
