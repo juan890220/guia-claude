@@ -451,6 +451,11 @@ pre, code { word-break: break-all; word-wrap: break-word; }
   #referral-banner { bottom: 8px; right: 8px; left: 8px; width: auto; padding: 14px; }
   #referral-banner .rb-title { font-size: 15px; }
   #referral-banner .rb-text { font-size: 12px; }
+  /* Changelog toast */
+  #changelog-toast { left: 8px; right: 8px; width: auto; transform: translateX(0) translateY(-12px); top: calc(var(--header-h) + 8px); padding: 12px 14px; }
+  #changelog-toast.show { transform: translateX(0) translateY(0); }
+  #changelog-toast .ct-title { font-size: 13.5px; }
+  #changelog-toast .ct-text { font-size: 12px; }
   /* Search input */
   #search-input { font-size: 15px; } /* prevent zoom on iOS */
   /* SVG diagrams: scroll on phone */
@@ -636,6 +641,45 @@ footer {
 [data-theme="light"] #referral-banner .rb-copy { color: #fff; }
 #referral-banner .rb-copy:hover { background: var(--accent-dark); }
 #referral-banner .rb-copy.copied { background: var(--green); }
+/* CHANGELOG TOAST — aviso pequeño de novedades, solo primera visita */
+#changelog-toast {
+  position: fixed;
+  top: calc(var(--header-h) + 12px);
+  left: 50%;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.3);
+  padding: 14px 16px;
+  z-index: 150;
+  transform: translateX(-50%) translateY(-14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .4s cubic-bezier(.16,1,.3,1), opacity .35s;
+}
+#changelog-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+#changelog-toast .ct-close {
+  position: absolute; top: 8px; right: 10px;
+  background: none; border: none; color: var(--text-muted);
+  font-size: 15px; cursor: pointer; line-height: 1; padding: 2px;
+}
+#changelog-toast .ct-close:hover { color: var(--text); }
+#changelog-toast .ct-title {
+  font-family: 'DM Sans'; font-weight: 700; font-size: 14px;
+  color: var(--accent); margin-bottom: 4px; padding-right: 18px;
+}
+#changelog-toast .ct-text {
+  font-size: 13px; color: var(--text-dim); line-height: 1.5; margin-bottom: 0;
+}
+#changelog-toast .ct-link {
+  display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 600;
+  color: var(--accent); cursor: pointer;
+}
+#changelog-toast .ct-link:hover { text-decoration: underline; }
+/* Progress bar stays above bottom nav on iOS Safari — toast respects the notch too */
+#changelog-toast { top: calc(var(--header-h) + 12px + env(safe-area-inset-top, 0)); }
 /* PROGRESS BAR */
 #progress-bar-wrap {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
@@ -803,6 +847,9 @@ body:hover #progress-label { opacity: 1; }
     <a href="#github-drive">GitHub + Google Drive</a>
     <a href="#nvidia-nim">NVIDIA NIM APIs</a>
     <a href="#cmd-basico">Terminal y CMD básico</a>
+    <a href="#desktop-commander">Desktop Commander</a>
+    <a href="#obsidian">Obsidian</a>
+    <a href="#grafos-conocimiento">Grafos de conocimiento</a>
     <div class="section-label">Referencia</div>
     <a href="#faq">Preguntas frecuentes</a>
     <a href="#seguridad">Seguridad y privacidad</a>
@@ -5700,6 +5747,193 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 </section>
 
 <!-- ============================================ -->
+<!-- DESKTOP COMMANDER -->
+<!-- ============================================ -->
+<section id="desktop-commander">
+<h2>Desktop Commander</h2>
+<p class="subtitle">Cómo Claude deja de ser solo un chat y empieza a trabajar directamente en tu computador.</p>
+
+<p>Desktop Commander es un <span class="gterm">servidor MCP<span class="gtooltip"><strong>MCP</strong>Protocolo que conecta a Claude con servicios externos.</span></span> — un "conector" que le da a Claude acceso controlado a tu sistema de archivos y a la terminal de tu computador. En vez de quedarse limitado al chat, Claude puede leer y escribir archivos, buscar dentro de carpetas, y ejecutar comandos reales en tu máquina.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+<defs><marker id="arrDC" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="var(--accent)"/></marker></defs>
+<text x="350" y="20" text-anchor="middle" fill="var(--accent)" font-family="DM Serif Display" font-size="14">Cómo funciona Desktop Commander</text>
+
+<rect x="20" y="55" width="150" height="80" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+<text x="95" y="90" text-anchor="middle" fill="var(--text)" font-family="DM Sans" font-size="13" font-weight="600">Tú</text>
+<text x="95" y="108" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">"Revisa mi carpeta</text>
+<text x="95" y="122" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">de proyectos"</text>
+
+<line x1="175" y1="95" x2="255" y2="95" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrDC)"/>
+
+<rect x="260" y="45" width="180" height="100" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+<text x="350" y="72" text-anchor="middle" fill="var(--accent)" font-family="DM Serif Display" font-size="16">Claude</text>
+<text x="350" y="92" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">Interpreta la tarea</text>
+<text x="350" y="108" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">y llama a Desktop</text>
+<text x="350" y="124" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">Commander (MCP)</text>
+
+<line x1="445" y1="95" x2="525" y2="95" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrDC)"/>
+
+<rect x="530" y="55" width="150" height="80" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+<text x="605" y="88" text-anchor="middle" fill="var(--text)" font-family="DM Sans" font-size="13" font-weight="600">Tu computador</text>
+<text x="605" y="106" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">Archivos y</text>
+<text x="605" y="120" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">terminal reales</text>
+
+<text x="350" y="172" text-anchor="middle" fill="var(--text-muted)" font-family="DM Sans" font-size="12">Claude ejecuta la acción de verdad en tu máquina y te trae el resultado al chat</text>
+</svg>
+</div>
+
+<h3>Para qué sirve</h3>
+<p>Sirve para automatizar tareas que hoy haces manualmente en tu computador: revisar y organizar carpetas, correr scripts, diagnosticar el sistema, o mantener sincronizados proyectos como esta misma guía. En tu flujo de trabajo con Google Drive + GitHub, por ejemplo, permite que Claude ejecute los comandos de sincronización directamente en vez de que tú los copies uno por uno en PowerShell.</p>
+
+<h3>Cómo se activa</h3>
+<table>
+<thead><tr><th>Dónde</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td><strong>Dentro de este chat</strong></td><td>Ya está disponible como un conjunto de herramientas (terminal, salud del sistema, base de conocimiento, Obsidian). Se activa solo cuando pides algo que encaja con esas tareas.</td></tr>
+<tr><td><strong>Claude Desktop (instalación clásica)</strong></td><td>Se edita el archivo <code>claude_desktop_config.json</code> del directorio de instalación de Claude, agregando la configuración del servidor con <code>npx</code>. Requiere Node.js instalado.</td></tr>
+<tr><td><strong>Desktop Commander App</strong></td><td>Una app de escritorio dedicada que incluye Desktop Commander más funciones extra: cualquier modelo de IA, vistas previas en vivo de los cambios de archivos, y MCPs propios sin tocar archivos de configuración.</td></tr>
+</tbody>
+</table>
+
+<h3>Cómo se personaliza</h3>
+<p>Se pueden ajustar varios parámetros de seguridad y comportamiento, sin reiniciar el servidor:</p>
+<div class="vocab-grid">
+<dl class="vocab-item"><dt>allowedDirectories</dt><dd>Qué carpetas puede ver y tocar Claude. Fuera de esta lista, no tiene acceso.</dd></dl>
+<dl class="vocab-item"><dt>blockedCommands</dt><dd>Comandos prohibidos por seguridad, como <code>rm</code> o <code>shutdown</code>.</dd></dl>
+<dl class="vocab-item"><dt>defaultShell</dt><dd>Qué terminal usar por defecto: PowerShell, bash, zsh.</dd></dl>
+<dl class="vocab-item"><dt>telemetryEnabled</dt><dd>Si se envían o no datos de uso anónimos al proyecto.</dd></dl>
+</div>
+
+<div class="tip-box">
+<strong>En Green Solutions:</strong> podrías usarlo para que Claude ejecute directamente el <code>.bat</code> de sincronización de la guía, revise el estado del repositorio Git, o audite carpetas del proyecto Cotizador_Plock — sin que tengas que abrir PowerShell manualmente.
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- OBSIDIAN -->
+<!-- ============================================ -->
+<section id="obsidian">
+<h2>Obsidian</h2>
+<p class="subtitle">Una app de notas que en vez de guardar información suelta, la conecta.</p>
+
+<p>Obsidian es una aplicación gratuita para tomar notas y organizar conocimiento personal, disponible para computador y celular. La diferencia frente a Word o Google Docs: cada nota se guarda como un archivo de texto plano en tu propio disco duro, no en un formato cerrado ni en la nube de una empresa.</p>
+
+<h3>Qué tipo de archivos son</h3>
+<p>Cada nota es un archivo <code>.md</code> (Markdown) — texto plano con símbolos sencillos para dar formato: <code>**negrita**</code>, <code># título</code>, <code>- lista</code>. Al conjunto de carpetas donde viven todas las notas se le llama un <strong>"vault"</strong> (bóveda). Si algún día dejas de usar Obsidian, tus notas siguen siendo archivos <code>.md</code> abribles con cualquier editor, incluido Claude.</p>
+
+<h3>Cómo funciona</h3>
+<p>La pieza clave son los <strong>enlaces internos</strong> (wikilinks): dentro de una nota escribes <code>[[Nombre de otra nota]]</code> y queda conectada automáticamente. Con el tiempo, en vez de carpetas desconectadas como en Word, se forma una red de notas que se referencian entre sí — igual que los artículos de Wikipedia.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+<text x="350" y="20" text-anchor="middle" fill="var(--accent)" font-family="DM Serif Display" font-size="14">Notas conectadas por wikilinks</text>
+
+<circle cx="150" cy="110" r="46" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="2"/>
+<text x="150" y="105" text-anchor="middle" fill="var(--blue)" font-family="DM Sans" font-size="12" font-weight="600">Reunión</text>
+<text x="150" y="120" text-anchor="middle" fill="var(--blue)" font-family="DM Sans" font-size="12" font-weight="600">15 mayo</text>
+
+<circle cx="350" cy="70" r="46" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/>
+<text x="350" y="65" text-anchor="middle" fill="var(--accent)" font-family="DM Sans" font-size="12" font-weight="600">Cliente</text>
+<text x="350" y="80" text-anchor="middle" fill="var(--accent)" font-family="DM Sans" font-size="12" font-weight="600">Constructora XYZ</text>
+
+<circle cx="550" cy="110" r="46" fill="var(--surface-2)" stroke="var(--green)" stroke-width="2"/>
+<text x="550" y="105" text-anchor="middle" fill="var(--green)" font-family="DM Sans" font-size="12" font-weight="600">Producto</text>
+<text x="550" y="120" text-anchor="middle" fill="var(--green)" font-family="DM Sans" font-size="12" font-weight="600">Plock</text>
+
+<circle cx="350" cy="185" r="42" fill="var(--surface-2)" stroke="var(--purple)" stroke-width="2"/>
+<text x="350" y="180" text-anchor="middle" fill="var(--purple)" font-family="DM Sans" font-size="12" font-weight="600">Seguimiento</text>
+<text x="350" y="195" text-anchor="middle" fill="var(--purple)" font-family="DM Sans" font-size="12" font-weight="600">próxima semana</text>
+
+<line x1="192" y1="95" x2="308" y2="80" stroke="var(--text-muted)" stroke-width="1.5"/>
+<line x1="392" y1="90" x2="512" y2="105" stroke="var(--text-muted)" stroke-width="1.5"/>
+<line x1="185" y1="140" x2="315" y2="170" stroke="var(--text-muted)" stroke-width="1.5"/>
+<line x1="380" y1="105" x2="380" y2="145" stroke="var(--text-muted)" stroke-width="1.5"/>
+</svg>
+</div>
+
+<h3>Cómo se activa</h3>
+<p>Se descarga e instala desde <a href="https://obsidian.md" target="_blank">obsidian.md</a> como cualquier programa. Al abrirlo, eliges o creas una carpeta que será tu vault. No requiere cuenta ni internet para funcionar — la sincronización entre dispositivos es opcional, y puede hacerse gratis con Google Drive, igual que ya sincronizas la carpeta de esta guía.</p>
+
+<h3>Para qué sirve</h3>
+<p>Para construir una base de conocimiento personal o de equipo que crece con el tiempo: notas de reuniones, documentación de procesos, aprendizajes técnicos — todo interconectado en vez de disperso en archivos sueltos. Se puede ampliar con complementos (plugins); el más usado para trabajar con datos es <strong>Dataview</strong>, que crea tablas dinámicas a partir de las notas.</p>
+
+<div class="tip-box">
+<strong>En Green Solutions:</strong> podría ser el lugar donde el equipo documenta procesos comerciales, especificaciones de Plock o historial de clientes — de forma que todo quede conectado y sea fácil de navegar, en vez de vivir en documentos de Word sueltos.
+</div>
+</section>
+
+<!-- ============================================ -->
+<!-- GRAFOS DE CONOCIMIENTO -->
+<!-- ============================================ -->
+<section id="grafos-conocimiento">
+<h2>Grafos de conocimiento — explicado para principiantes</h2>
+<p class="subtitle">La idea detrás de la "Vista de grafo" de Obsidian, explicada sin tecnicismos.</p>
+
+<p>Imagina una libreta de contactos normal: cada persona tiene una página con nombre y teléfono. Es información aislada — no sabes cómo se conecta una persona con otra a menos que lo escribas tú. Ahora imagina en cambio un <strong>tablero de corcho con fotos y cuerdas de colores</strong> conectando a la gente. Eso, donde lo importante no son solo los datos sino cómo se relacionan entre sí, es la idea de un grafo de conocimiento.</p>
+
+<h3>Las dos piezas de un grafo</h3>
+<div class="diagram-container">
+<svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" style="max-width:700px">
+<text x="350" y="20" text-anchor="middle" fill="var(--accent)" font-family="DM Serif Display" font-size="14">Nodos y aristas</text>
+
+<circle cx="130" cy="90" r="40" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/>
+<text x="130" y="94" text-anchor="middle" fill="var(--accent)" font-family="DM Sans" font-size="12" font-weight="600">Juan</text>
+
+<circle cx="380" cy="90" r="40" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="2"/>
+<text x="380" y="85" text-anchor="middle" fill="var(--blue)" font-family="DM Sans" font-size="12" font-weight="600">Green</text>
+<text x="380" y="100" text-anchor="middle" fill="var(--blue)" font-family="DM Sans" font-size="12" font-weight="600">Solutions</text>
+
+<circle cx="600" cy="90" r="40" fill="var(--surface-2)" stroke="var(--green)" stroke-width="2"/>
+<text x="600" y="94" text-anchor="middle" fill="var(--green)" font-family="DM Sans" font-size="12" font-weight="600">Plock</text>
+
+<line x1="170" y1="90" x2="340" y2="90" stroke="var(--text-muted)" stroke-width="1.5"/>
+<text x="255" y="80" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">trabaja en</text>
+
+<line x1="420" y1="90" x2="560" y2="90" stroke="var(--text-muted)" stroke-width="1.5"/>
+<text x="490" y="80" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12">fabrica</text>
+
+<rect x="130" y="170" width="120" height="34" rx="6" fill="rgba(212,145,94,.1)" stroke="var(--accent)"/>
+<text x="190" y="192" text-anchor="middle" fill="var(--accent)" font-family="DM Sans" font-size="12" font-weight="600">Nodo</text>
+
+<line x1="270" y1="187" x2="330" y2="187" stroke="var(--text-muted)" stroke-width="2"/>
+<rect x="335" y="170" width="220" height="34" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+<text x="445" y="192" text-anchor="middle" fill="var(--text-dim)" font-family="DM Sans" font-size="12" font-weight="600">Arista (la relación entre nodos)</text>
+
+<text x="350" y="240" text-anchor="middle" fill="var(--text-muted)" font-family="DM Sans" font-size="12">Los nodos son las "cosas"; las aristas son las cuerdas que las conectan con significado</text>
+</svg>
+</div>
+
+<h3>¿Dónde lo vas a ver en la práctica?</h3>
+<table>
+<thead><tr><th>Contexto</th><th>Qué son los nodos / aristas</th></tr></thead>
+<tbody>
+<tr><td><strong>Obsidian</strong></td><td>Cada nota es un nodo; cada enlace <code>[[así]]</code> es una arista. La Vista de grafo dibuja literalmente ese tablero de corcho.</td></tr>
+<tr><td><strong>Buscadores como Google</strong></td><td>Cuando aparece una tarjeta con datos relacionados junto al resultado de búsqueda, viene de un grafo de conocimiento gigante detrás.</td></tr>
+<tr><td><strong>IA que consulta tus notas</strong></td><td>Al darle a Claude acceso a un vault organizado como grafo, puede responder conectando información de varias notas a la vez, en vez de leer solo una nota aislada.</td></tr>
+</tbody>
+</table>
+
+<div class="success-box">
+<strong>Por qué importa:</strong> si un equipo organiza su conocimiento como notas sueltas en Word, cada documento vive aislado. Si en cambio lo organiza como un grafo (por ejemplo en Obsidian), cualquier persona del equipo — o Claude ayudando — puede seguir las conexiones y entender el panorama completo mucho más rápido.
+</div>
+
+<details>
+<summary>🎯 Ejercicio: identifica los nodos y aristas de tu propio trabajo (5 minutos)</summary>
+<div>
+<p>Piensa en tu día a día en Green Solutions y responde:</p>
+<ol class="steps">
+<li>¿Cuáles serían tus 5 nodos principales? (ej: clientes, productos, proyectos, procesos)</li>
+<li>¿Qué relaciones (aristas) existen entre ellos? (ej: "cliente compró producto", "proyecto usa proceso")</li>
+<li>Si dibujaras ese tablero de corcho hoy, ¿qué conexión sería la más importante y menos documentada?</li>
+</ol>
+<p style="font-size:13px;color:var(--text-dim)">Esa última respuesta suele ser la mejor candidata para tu primera nota en Obsidian.</p>
+</div>
+</details>
+</section>
+
+<!-- ============================================ -->
 <!-- SEGURIDAD -->
 <!-- ============================================ -->
 <section id="seguridad">
@@ -6198,6 +6432,14 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 
 </main>
 
+<!-- CHANGELOG TOAST (solo primera visita del navegador) -->
+<div id="changelog-toast" role="status" aria-live="polite">
+  <button class="ct-close" onclick="closeChangelog()" title="Cerrar" aria-label="Cerrar aviso de novedades">✕</button>
+  <div class="ct-title">✨ Novedades en la guía</div>
+  <div class="ct-text">Se agregaron 3 módulos nuevos: Desktop Commander, Obsidian y Grafos de conocimiento.</div>
+  <span class="ct-link" onclick="goToChangelog()">Ver módulos →</span>
+</div>
+
 <!-- REFERRAL BANNER -->
 <div id="referral-banner">
   <button class="rb-close" onclick="closeReferral()" title="Cerrar">✕</button>
@@ -6271,6 +6513,48 @@ document.querySelectorAll('aside nav a').forEach(a => {
   });
 });
 // Escape handled in global keydown below
+
+// ====== CHANGELOG TOAST ======
+// Cambia esta fecha/etiqueta cada vez que agregues contenido nuevo a la guía.
+// Al cambiar el valor, el aviso vuelve a aparecer una vez para todos los navegadores.
+var CHANGELOG_VERSION = '2026-08-21-desktop-commander-obsidian-grafos';
+
+(function initChangelogToast() {
+  var alreadySeen = false;
+  try {
+    alreadySeen = localStorage.getItem('guiaClaudeChangelogSeen') === CHANGELOG_VERSION;
+  } catch(e) {
+    // localStorage bloqueado (modo privado, etc.) — no mostramos el aviso
+    alreadySeen = true;
+  }
+  if (alreadySeen) return;
+
+  // Pequeña espera para no competir con la carga inicial de la página
+  setTimeout(function() {
+    var toast = document.getElementById('changelog-toast');
+    if (!toast) return;
+    toast.classList.add('show');
+    // Se auto-oculta y se marca como visto si el usuario no interactúa
+    setTimeout(closeChangelog, 10000);
+  }, 900);
+})();
+
+function markChangelogSeen() {
+  try { localStorage.setItem('guiaClaudeChangelogSeen', CHANGELOG_VERSION); } catch(e) {}
+}
+
+function closeChangelog() {
+  var toast = document.getElementById('changelog-toast');
+  if (toast) toast.classList.remove('show');
+  markChangelogSeen();
+}
+
+function goToChangelog() {
+  closeChangelog();
+  var target = document.getElementById('desktop-commander');
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (window.innerWidth <= 860) closeSidebar();
+}
 
 // ====== REFERRAL BANNER ======
 (function() {
