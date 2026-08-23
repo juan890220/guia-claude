@@ -769,6 +769,133 @@ body:hover #progress-label { opacity: 1; }
 .cmd-block .cmd-body code .comment { color: #666; }
 .cmd-block .cmd-body code .output { color: #999; }
 .cmd-block .cmd-body code .highlight { color: #ffd54f; }
+/* ================================================
+   VISTA CURSO / REFERENCIA
+   ================================================ */
+
+/* Toggle button */
+#view-toggle-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'DM Sans';
+  white-space: nowrap;
+  transition: all .2s;
+}
+#view-toggle-btn:hover { border-color: var(--accent); color: var(--text); }
+#view-toggle-btn.active {
+  background: rgba(212,145,94,.12);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Course mode banner — shown at top when in course mode */
+#course-banner {
+  display: none;
+  position: sticky;
+  top: var(--header-h);
+  z-index: 85;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 56px;
+}
+body.mode-curso #course-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.course-banner-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-right: 4px;
+}
+.level-pill {
+  padding: 5px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all .2s;
+}
+.level-pill[data-pill="1"] { background: rgba(111,191,115,.1); color: #4caf50; border-color: transparent; }
+.level-pill[data-pill="2"] { background: rgba(100,181,246,.1); color: #64b5f6; border-color: transparent; }
+.level-pill[data-pill="3"] { background: rgba(179,157,219,.1); color: #b39ddb; border-color: transparent; }
+.level-pill[data-pill="1"].active { background: rgba(111,191,115,.2); border-color: #4caf50; }
+.level-pill[data-pill="2"].active { background: rgba(100,181,246,.2); border-color: #64b5f6; }
+.level-pill[data-pill="3"].active { background: rgba(179,157,219,.2); border-color: #b39ddb; }
+
+/* Sidebar section labels get a level color dot in course mode */
+body.mode-curso aside nav a[data-level="1"] { border-left-color: transparent; }
+body.mode-curso aside nav a[data-level="2"] { border-left-color: transparent; }
+body.mode-curso aside nav a[data-level="3"] { border-left-color: transparent; }
+
+/* Hide sections not in active level */
+body.mode-curso section[data-level] { display: none; }
+body.mode-curso section[data-level="ref"] { display: block; }
+body.mode-curso.nivel-1 section[data-level="1"] { display: block; }
+body.mode-curso.nivel-2 section[data-level="2"] { display: block; }
+body.mode-curso.nivel-3 section[data-level="3"] { display: block; }
+
+/* Hide sidebar links not in active level */
+body.mode-curso aside nav a[data-level] { display: none; }
+body.mode-curso aside nav a[data-level="ref"] { display: block; }
+body.mode-curso.nivel-1 aside nav a[data-level="1"] { display: block; }
+body.mode-curso.nivel-2 aside nav a[data-level="2"] { display: block; }
+body.mode-curso.nivel-3 aside nav a[data-level="3"] { display: block; }
+
+/* Hide sidebar section labels when their content is hidden */
+body.mode-curso aside nav .section-label { display: none; }
+body.mode-curso.nivel-1 aside nav .section-label:is(
+  [data-group="fundamentos"], [data-group="uso-practico"]
+) { display: block; }
+
+/* Sidebar group labels — show relevant ones per level */
+body.mode-curso aside nav .section-label[data-group] { display: none; }
+body.mode-curso.nivel-1 aside nav .section-label[data-group="fundamentos"],
+body.mode-curso.nivel-1 aside nav .section-label[data-group="uso-practico"] { display: block; }
+body.mode-curso.nivel-2 aside nav .section-label[data-group="proyectos"],
+body.mode-curso.nivel-2 aside nav .section-label[data-group="cowork"] { display: block; }
+body.mode-curso.nivel-3 aside nav .section-label[data-group="avanzado"] { display: block; }
+/* Referencia always visible */
+body.mode-curso aside nav .section-label[data-group="referencia"] { display: block; }
+
+/* Progress within level */
+.level-progress-wrap {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.level-progress-bar {
+  width: 100px;
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.level-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6fbf73, #4caf50);
+  border-radius: 3px;
+  transition: width .3s;
+  width: 0%;
+}
+
+@media (max-width: 860px) {
+  #course-banner { padding: 10px 16px; }
+  .level-progress-wrap { display: none; }
+}
+@media (max-width: 480px) {
+  #view-toggle-btn { display: none; } /* access via menu on very small screens */
+}
 </style>
 </head>
 <body>
@@ -789,10 +916,23 @@ body:hover #progress-label { opacity: 1; }
   <div class="logo">Guía Claude <span>De Cero a Experto · Julio 2026</span></div>
   <div id="search-wrap">
     <button id="glossary-btn" onclick="toggleGlossary()" title="Glosario de términos">📖 Glosario</button>
+    <button id="view-toggle-btn" onclick="toggleViewMode()" title="Cambiar entre Vista Curso y Vista Referencia">📚 Curso</button>
     <button id="search-btn" onclick="openSearch()">🔍 Buscar <kbd style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-size:10px;margin-left:4px">Ctrl+K</kbd></button>
     <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar modo claro/oscuro">☀️</button>
   </div>
 </header>
+
+<!-- COURSE MODE BANNER -->
+<div id="course-banner">
+  <span class="course-banner-label">Nivel</span>
+  <button class="level-pill active" data-pill="1" onclick="setCourseLevel(1)">🟢 1 — Principiante</button>
+  <button class="level-pill" data-pill="2" onclick="setCourseLevel(2)">🔵 2 — Intermedio</button>
+  <button class="level-pill" data-pill="3" onclick="setCourseLevel(3)">🟣 3 — Avanzado</button>
+  <div class="level-progress-wrap">
+    <span id="level-progress-label">0% completado</span>
+    <div class="level-progress-bar"><div class="level-progress-fill" id="level-progress-fill"></div></div>
+  </div>
+</div>
 
 <div id="search-modal" onclick="if(event.target===this)closeSearch()">
   <div id="search-box">
@@ -806,56 +946,56 @@ body:hover #progress-label { opacity: 1; }
 
 <aside>
   <nav id="sidebar-nav">
-    <div class="section-label">Fundamentos</div>
-    <a href="#intro">¿Qué es Claude?</a>
-    <a href="#ruta">Ruta de aprendizaje</a>
-    <a href="#vocabulario">Vocabulario esencial</a>
-    <a href="#tokens">Tokens en profundidad</a>
-    <a href="#modelos">Modelos: Opus, Sonnet, Haiku</a>
-    <a href="#interfaces">Dónde usar Claude</a>
-    <div class="section-label">Uso práctico</div>
-    <a href="#primeros-pasos">Primeros pasos</a>
-    <a href="#configurar-claude">Configurar Claude paso a paso</a>
-    <a href="#prompts">Cómo escribir buenos prompts</a>
-    <a href="#etiquetas-xml">Etiquetas XML desde cero</a>
-    <a href="#antipatrones">Errores de prompting</a>
-    <a href="#refinamiento">Refinamiento iterativo</a>
-    <a href="#prompt-biblioteca">Biblioteca de prompts</a>
-    <a href="#contexto">Ingeniería de contexto</a>
-    <div class="section-label">Proyectos</div>
-    <a href="#proyectos">Proyectos en Claude.ai</a>
-    <a href="#instrucciones">Instrucciones de proyecto</a>
-    <a href="#gestion-contexto">Gestión del contexto</a>
-    <a href="#compactacion">Compactación y limpieza</a>
-    <a href="#comandos">Comandos y optimización</a>
-    <a href="#ciclo-vida">Ciclo de vida de un proyecto</a>
-    <div class="section-label">Cowork</div>
-    <a href="#cowork">¿Qué es Cowork?</a>
-    <a href="#cowork-setup">Configurar Cowork</a>
-    <a href="#cowork-plugins">Conectar terminal y plugins</a>
-    <a href="#cowork-projects">Proyectos en Cowork</a>
-    <div class="section-label">Nivel avanzado</div>
-    <a href="#extended-thinking">Extended Thinking</a>
-    <a href="#memoria">Sistema de memoria</a>
-    <a href="#deep-research">Deep Research</a>
-    <a href="#archivos">Archivos y formatos</a>
-    <a href="#mcp">MCP y conectores</a>
-    <a href="#skills">Skills y herramientas</a>
-    <a href="#instalar-skills">Instalar skills de GitHub</a>
-    <a href="#github-plataforma">GitHub: la plataforma</a>
-    <a href="#github">GitHub: repositorios y publicación</a>
-    <a href="#github-drive">GitHub + Google Drive</a>
-    <a href="#nvidia-nim">NVIDIA NIM APIs</a>
-    <a href="#cmd-basico">Terminal y CMD básico</a>
-    <a href="#desktop-commander">Desktop Commander</a>
-    <a href="#obsidian">Obsidian</a>
-    <a href="#grafos-conocimiento">Grafos de conocimiento</a>
-    <div class="section-label">Referencia</div>
-    <a href="#faq">Preguntas frecuentes</a>
-    <a href="#seguridad">Seguridad y privacidad</a>
-    <a href="#errores">Errores comunes</a>
-    <a href="#recomendaciones">Recomendaciones de expertos</a>
-    <a href="#recursos">Recursos y enlaces</a>
+    <div class="section-label" data-group="fundamentos">Fundamentos</div>
+    <a href="#intro" data-level="1">¿Qué es Claude?</a>
+    <a href="#ruta" data-level="1">Ruta de aprendizaje</a>
+    <a href="#vocabulario" data-level="1">Vocabulario esencial</a>
+    <a href="#tokens" data-level="1">Tokens en profundidad</a>
+    <a href="#modelos" data-level="1">Modelos: Opus, Sonnet, Haiku</a>
+    <a href="#interfaces" data-level="1">Dónde usar Claude</a>
+    <div class="section-label" data-group="uso-practico">Uso práctico</div>
+    <a href="#primeros-pasos" data-level="1">Primeros pasos</a>
+    <a href="#configurar-claude" data-level="1">Configurar Claude paso a paso</a>
+    <a href="#prompts" data-level="1">Cómo escribir buenos prompts</a>
+    <a href="#etiquetas-xml" data-level="1">Etiquetas XML desde cero</a>
+    <a href="#antipatrones" data-level="1">Errores de prompting</a>
+    <a href="#refinamiento" data-level="1">Refinamiento iterativo</a>
+    <a href="#prompt-biblioteca" data-level="1">Biblioteca de prompts</a>
+    <a href="#contexto" data-level="2">Ingeniería de contexto</a>
+    <div class="section-label" data-group="proyectos">Proyectos</div>
+    <a href="#proyectos" data-level="2">Proyectos en Claude.ai</a>
+    <a href="#instrucciones" data-level="2">Instrucciones de proyecto</a>
+    <a href="#gestion-contexto" data-level="2">Gestión del contexto</a>
+    <a href="#compactacion" data-level="2">Compactación y limpieza</a>
+    <a href="#comandos" data-level="2">Comandos y optimización</a>
+    <a href="#ciclo-vida" data-level="2">Ciclo de vida de un proyecto</a>
+    <div class="section-label" data-group="cowork">Cowork</div>
+    <a href="#cowork" data-level="2">¿Qué es Cowork?</a>
+    <a href="#cowork-setup" data-level="2">Configurar Cowork</a>
+    <a href="#cowork-plugins" data-level="2">Conectar terminal y plugins</a>
+    <a href="#cowork-projects" data-level="2">Proyectos en Cowork</a>
+    <div class="section-label" data-group="avanzado">Nivel avanzado</div>
+    <a href="#extended-thinking" data-level="3">Extended Thinking</a>
+    <a href="#memoria" data-level="3">Sistema de memoria</a>
+    <a href="#deep-research" data-level="3">Deep Research</a>
+    <a href="#archivos" data-level="2">Archivos y formatos</a>
+    <a href="#mcp" data-level="2">MCP y conectores</a>
+    <a href="#skills" data-level="3">Skills y herramientas</a>
+    <a href="#instalar-skills" data-level="3">Instalar skills de GitHub</a>
+    <a href="#github-plataforma" data-level="3">GitHub: la plataforma</a>
+    <a href="#github" data-level="3">GitHub: repositorios y publicación</a>
+    <a href="#github-drive" data-level="3">GitHub + Google Drive</a>
+    <a href="#nvidia-nim" data-level="3">NVIDIA NIM APIs</a>
+    <a href="#cmd-basico" data-level="3">Terminal y CMD básico</a>
+    <a href="#desktop-commander" data-level="3">Desktop Commander</a>
+    <a href="#obsidian" data-level="3">Obsidian</a>
+    <a href="#grafos-conocimiento" data-level="3">Grafos de conocimiento</a>
+    <div class="section-label" data-group="referencia">Referencia</div>
+    <a href="#faq" data-level="ref">Preguntas frecuentes</a>
+    <a href="#seguridad" data-level="ref">Seguridad y privacidad</a>
+    <a href="#errores" data-level="ref">Errores comunes</a>
+    <a href="#recomendaciones" data-level="ref">Recomendaciones de expertos</a>
+    <a href="#recursos" data-level="ref">Recursos y enlaces</a>
   </nav>
 </aside>
 
@@ -864,7 +1004,7 @@ body:hover #progress-label { opacity: 1; }
 <!-- ============================================ -->
 <!-- INTRO -->
 <!-- ============================================ -->
-<section id="intro">
+<section id="intro" data-level="1">
 <h1>¿Qué es Claude?</h1>
 <p class="subtitle">Todo lo que tu equipo necesita saber para empezar, sin conocimientos previos de IA.</p>
 
@@ -909,7 +1049,7 @@ body:hover #progress-label { opacity: 1; }
 <!-- ============================================ -->
 <!-- RUTA DE APRENDIZAJE -->
 <!-- ============================================ -->
-<section id="ruta">
+<section id="ruta" data-level="1">
 <h2>Ruta de aprendizaje</h2>
 <p>Esta guía tiene mucho contenido. No intentes leerla toda de una. Sigue esta ruta progresiva — cada nivel se construye sobre el anterior.</p>
 
@@ -949,7 +1089,7 @@ body:hover #progress-label { opacity: 1; }
 <!-- ============================================ -->
 <!-- VOCABULARIO -->
 <!-- ============================================ -->
-<section id="vocabulario">
+<section id="vocabulario" data-level="1">
 <h2>Vocabulario esencial</h2>
 <p>Antes de seguir, familiarízate con estos términos. Los usarás todo el tiempo.</p>
 
@@ -1033,7 +1173,7 @@ body:hover #progress-label { opacity: 1; }
 <div class="vocab-grid">
   <dl class="vocab-item"><dt>LLM (Large Language Model)</dt><dd>Modelo de lenguaje grande. Programa de IA entrenado con texto masivo para entender y generar lenguaje. Claude es un LLM.</dd></dl>
   <dl class="vocab-item"><dt>Prompt</dt><dd>La instrucción o pregunta que le das a Claude. Es el "input" — lo que escribes en el chat.</dd></dl>
-  <dl class="vocab-item"><dt>Token</dt><dd>Unidad mínima de texto que procesa el modelo. 1 token ≈ ¾ de palabra en español. Una página ≈ 400 tokens. Las imágenes, PDFs y audio también consumen tokens. <a href="#tokens">→ Ver sección completa</a></dd></dl>
+  <dl class="vocab-item"><dt>Token</dt><dd>Unidad mínima de texto que procesa el modelo. 1 token ≈ ¾ de palabra en español. Una página ≈ 400 tokens. Las imágenes, PDFs y audio también consumen tokens. <a href="#tokens" data-level="1">→ Ver sección completa</a></dd></dl>
   <dl class="vocab-item"><dt>Contexto (Context Window)</dt><dd>La "memoria de trabajo" de Claude para una conversación. Todo lo que puede "ver" a la vez: prompt + archivos + historial del chat.</dd></dl>
   <dl class="vocab-item"><dt>Alucinación (Hallucination)</dt><dd>Cuando el modelo genera información falsa pero presentada con confianza. Ocurre especialmente con datos específicos.</dd></dl>
   <dl class="vocab-item"><dt>System Prompt</dt><dd>Instrucciones previas que definen el comportamiento de Claude antes de que el usuario escriba. En Proyectos se llama "Instrucciones".</dd></dl>
@@ -1049,7 +1189,7 @@ body:hover #progress-label { opacity: 1; }
 <!-- ============================================ -->
 <!-- TOKENS EN PROFUNDIDAD -->
 <!-- ============================================ -->
-<section id="tokens">
+<section id="tokens" data-level="1">
 <h2>Tokens en profundidad</h2>
 
 <p>Un <strong>token</strong> es la unidad mínima que Claude procesa y con la que se mide todo: el costo, el límite de memoria, la velocidad de respuesta. Entender cómo se consumen tokens según el tipo de contenido te permite tomar decisiones que ahorran dinero y mejoran los resultados.</p>
@@ -1318,7 +1458,7 @@ Ejemplo: 100 análisis de PDF de 10 págs con Sonnet 5:
 <!-- ============================================ -->
 <!-- MODELOS -->
 <!-- ============================================ -->
-<section id="modelos">
+<section id="modelos" data-level="1">
 <h2>Modelos: Opus, Sonnet, Haiku</h2>
 <p>Anthropic ofrece tres niveles de modelo. Piensa en ellos como tres empleados con diferentes perfiles: uno brillante pero costoso, uno excelente equilibrio, y uno rápido y económico. Además, existe un cuarto nivel premium (Fable) para tareas de máxima exigencia.</p>
 
@@ -1596,7 +1736,7 @@ Ejemplo: 100 análisis de PDF de 10 págs con Sonnet 5:
 <!-- ============================================ -->
 <!-- INTERFACES -->
 <!-- ============================================ -->
-<section id="interfaces">
+<section id="interfaces" data-level="1">
 <h2>Dónde usar Claude</h2>
 
 <table>
@@ -1654,7 +1794,7 @@ Ejemplo: 100 análisis de PDF de 10 págs con Sonnet 5:
 <!-- ============================================ -->
 <!-- PRIMEROS PASOS -->
 <!-- ============================================ -->
-<section id="primeros-pasos">
+<section id="primeros-pasos" data-level="1">
 <h2>Primeros pasos en claude.ai</h2>
 
 <div class="diagram-container">
@@ -1730,7 +1870,7 @@ Ejemplo: 100 análisis de PDF de 10 págs con Sonnet 5:
 <!-- ============================================ -->
 <!-- CONFIGURAR CLAUDE -->
 <!-- ============================================ -->
-<section id="configurar-claude">
+<section id="configurar-claude" data-level="1">
 <h2>Configurar Claude paso a paso</h2>
 
 <p>Cuando abres Claude por primera vez, te hace dos preguntas que muchos usuarios ignoran. Configurarlas bien marca la diferencia entre un asistente genérico y uno que trabaja exactamente como tú necesitas.</p>
@@ -1868,7 +2008,7 @@ Ejemplo: 100 análisis de PDF de 10 págs con Sonnet 5:
 <!-- ============================================ -->
 <!-- PROMPTS -->
 <!-- ============================================ -->
-<section id="prompts">
+<section id="prompts" data-level="1">
 <h2>Cómo escribir buenos prompts</h2>
 
 <p>La calidad de la respuesta de Claude depende directamente de la calidad de tu instrucción. Aquí van las 6 técnicas fundamentales según la documentación oficial de Anthropic:</p>
@@ -1989,7 +2129,7 @@ de construcción. Tono: profesional, basado en datos&lt;/contexto&gt;
 <!-- ============================================ -->
 <!-- ETIQUETAS XML -->
 <!-- ============================================ -->
-<section id="etiquetas-xml">
+<section id="etiquetas-xml" data-level="1">
 <h2>Etiquetas XML desde cero</h2>
 
 <p>Si nunca has visto código, los símbolos <code>&lt; &gt;</code> pueden parecer intimidantes. Esta sección te explica desde cero qué son, por qué funcionan, y cómo usarlas sin ser programador.</p>
@@ -2103,7 +2243,7 @@ Para cada sugerencia:
 <!-- ============================================ -->
 <!-- ANTI-PATRONES -->
 <!-- ============================================ -->
-<section id="antipatrones">
+<section id="antipatrones" data-level="1">
 <h2>Los 7 errores de prompting que todos cometen</h2>
 
 <p>Estos errores son los más frecuentes entre usuarios nuevos. Cada uno tiene una solución simple.</p>
@@ -2152,7 +2292,7 @@ Para cada sugerencia:
 <!-- ============================================ -->
 <!-- REFINAMIENTO -->
 <!-- ============================================ -->
-<section id="refinamiento">
+<section id="refinamiento" data-level="1">
 <h2>Refinamiento iterativo: cómo mejorar un resultado en 3 rondas</h2>
 
 <p>El error #4 (no iterar) es tan común que merece su propia sección. El primer resultado de Claude <strong>casi nunca</strong> es el resultado final — pero el segundo o tercero suele ser excelente. La clave es saber QUÉ pedir en cada ronda.</p>
@@ -2231,7 +2371,7 @@ Para cada sugerencia:
 <!-- ============================================ -->
 <!-- BIBLIOTECA DE PROMPTS -->
 <!-- ============================================ -->
-<section id="prompt-biblioteca">
+<section id="prompt-biblioteca" data-level="1">
 <h2>Biblioteca de prompts por caso de uso</h2>
 <p>Prompts listos para copiar y personalizar. Cada uno usa las técnicas de las secciones anteriores: etiquetas XML, contexto, formato definido.</p>
 
@@ -2400,7 +2540,7 @@ Cultura: [formal/startup/híbrida]
 <!-- ============================================ -->
 <!-- CONTEXTO -->
 <!-- ============================================ -->
-<section id="contexto">
+<section id="contexto" data-level="2">
 <h2>Ingeniería de contexto</h2>
 
 <p>En 2026, el campo evolucionó de "prompt engineering" (diseñar la pregunta correcta) a <strong>"context engineering"</strong> (diseñar todo lo que Claude recibe). La estructura alrededor de una tarea importa más que la redacción exacta de la pregunta.</p>
@@ -2441,7 +2581,7 @@ Cultura: [formal/startup/híbrida]
 <!-- ============================================ -->
 <!-- PROYECTOS -->
 <!-- ============================================ -->
-<section id="proyectos">
+<section id="proyectos" data-level="2">
 <h2>Proyectos en Claude.ai</h2>
 
 <p>Un Proyecto es un espacio de trabajo dedicado que agrupa conversaciones, archivos e instrucciones sobre un mismo tema. Piénsalo como contratar a un empleado que, en vez de olvidar todo cada día, llega con su briefing leído, los documentos de referencia en la mano, y sabe exactamente cómo quieres que trabaje contigo.</p>
@@ -2528,7 +2668,7 @@ Cultura: [formal/startup/híbrida]
 <!-- ============================================ -->
 <!-- INSTRUCCIONES DE PROYECTO -->
 <!-- ============================================ -->
-<section id="instrucciones">
+<section id="instrucciones" data-level="2">
 <h2>Instrucciones del Proyecto — el bloque más importante</h2>
 
 <p>Las Instrucciones son el "briefing permanente" de Claude para este proyecto. Se leen automáticamente al inicio de <strong>cada conversación nueva</strong> dentro del proyecto. Son la diferencia entre un asistente que entiende tu trabajo desde el minuto uno y uno que tienes que entrenar de cero cada vez.</p>
@@ -2826,7 +2966,7 @@ Actualizado: julio 2026</pre>
 <!-- ============================================ -->
 <!-- GESTIÓN DEL CONTEXTO -->
 <!-- ============================================ -->
-<section id="gestion-contexto">
+<section id="gestion-contexto" data-level="2">
 <h2>Gestión del contexto en proyectos</h2>
 
 <p>El contexto es el recurso más valioso y más limitado al trabajar con Claude. La ventana de contexto es como una mesa de trabajo: todo lo que Claude puede "ver" en un momento dado. Saber gestionarla es la diferencia entre resultados mediocres y resultados excepcionales.</p>
@@ -2983,7 +3123,7 @@ Formato: documento conciso que pueda pegar en un nuevo chat."</pre>
 <!-- ============================================ -->
 <!-- COMPACTACIÓN -->
 <!-- ============================================ -->
-<section id="compactacion">
+<section id="compactacion" data-level="2">
 <h2>Compactación y limpieza de conversaciones</h2>
 
 <p>A medida que una conversación crece, el contexto se satura. Claude empieza a olvidar decisiones tempranas, repetir sugerencias, o perder precisión. La <strong>compactación</strong> es el mecanismo para manejar esto — comprime el historial en un resumen preservando lo esencial.</p>
@@ -3069,7 +3209,7 @@ endpoints definidos, descarta las discusiones de debugging</pre>
 <!-- ============================================ -->
 <!-- COMANDOS -->
 <!-- ============================================ -->
-<section id="comandos">
+<section id="comandos" data-level="2">
 <h2>Comandos y optimización de recursos</h2>
 
 <p>Dependiendo de la interfaz que uses (claude.ai, Cowork o Claude Code), tienes diferentes herramientas para optimizar el uso de recursos. Aquí está la referencia completa.</p>
@@ -3196,7 +3336,7 @@ Aplicación web de gestión de inventario para una PYME en Cali.
 <!-- ============================================ -->
 <!-- CICLO DE VIDA -->
 <!-- ============================================ -->
-<section id="ciclo-vida">
+<section id="ciclo-vida" data-level="2">
 <h2>Ciclo de vida completo de un proyecto</h2>
 
 <p>Este es el flujo completo desde que inicias un proyecto hasta que lo completas, con las acciones de mantenimiento en cada etapa.</p>
@@ -3313,7 +3453,7 @@ Aplicación web de gestión de inventario para una PYME en Cali.
 <!-- ============================================ -->
 <!-- COWORK -->
 <!-- ============================================ -->
-<section id="cowork">
+<section id="cowork" data-level="2">
 <h2>¿Qué es Cowork?</h2>
 
 <p>Claude Cowork es la herramienta de escritorio de Anthropic que convierte a Claude en un agente que trabaja directamente con los archivos y carpetas de tu computadora. No necesitas terminal ni saber programar — le describes lo que necesitas en lenguaje natural y Claude lo ejecuta.</p>
@@ -3379,7 +3519,7 @@ Aplicación web de gestión de inventario para una PYME en Cali.
 <!-- ============================================ -->
 <!-- COWORK SETUP -->
 <!-- ============================================ -->
-<section id="cowork-setup">
+<section id="cowork-setup" data-level="2">
 <h2>Configurar Cowork</h2>
 
 <ol class="steps">
@@ -3398,7 +3538,7 @@ Aplicación web de gestión de inventario para una PYME en Cali.
 <!-- ============================================ -->
 <!-- COWORK PLUGINS -->
 <!-- ============================================ -->
-<section id="cowork-plugins">
+<section id="cowork-plugins" data-level="2">
 <h2>Conectar terminal e instalar plugins en Cowork</h2>
 
 <p>Los <strong>plugins</strong> convierten a Cowork en un especialista para tu rol: ventas, marketing, productividad, desarrollo, legal, finanzas. Son paquetes completos con skills, comandos slash, conectores y sub-agentes. Pero para instalar ciertos plugins, Cowork necesita conectarse a <strong>Claude Code</strong> corriendo en tu terminal — y este paso es donde muchos usuarios se atascan.</p>
@@ -3663,7 +3803,7 @@ claude
 <!-- ============================================ -->
 <!-- COWORK PROJECTS -->
 <!-- ============================================ -->
-<section id="cowork-projects">
+<section id="cowork-projects" data-level="2">
 <h2>Proyectos en Cowork</h2>
 
 <p>Desde marzo de 2026, Cowork incluye su propio sistema de Proyectos. A diferencia de claude.ai, los proyectos en Cowork viven en tu computadora: archivos e instrucciones permanecen en tu disco local.</p>
@@ -3692,7 +3832,7 @@ claude
 <!-- ============================================ -->
 <!-- EXTENDED THINKING -->
 <!-- ============================================ -->
-<section id="extended-thinking">
+<section id="extended-thinking" data-level="3">
 <h2>Extended Thinking (Pensamiento profundo)</h2>
 
 <p>Extended Thinking es una función que le permite a Claude "pensar más tiempo" antes de responder. En vez de generar una respuesta inmediata, Claude razona internamente paso a paso, considera múltiples ángulos y luego entrega una respuesta más elaborada y precisa.</p>
@@ -3760,7 +3900,7 @@ claude
 <!-- ============================================ -->
 <!-- MEMORIA -->
 <!-- ============================================ -->
-<section id="memoria">
+<section id="memoria" data-level="3">
 <h2>Sistema de memoria</h2>
 
 <p>Desde marzo de 2026, Claude tiene <strong>memoria persistente</strong> — recuerda información tuya entre conversaciones. No es un log de tus chats, sino notas inteligentes que Claude extrae automáticamente: tu profesión, preferencias, proyectos recurrentes, herramientas que usas.</p>
@@ -3842,7 +3982,7 @@ claude
 <!-- ============================================ -->
 <!-- DEEP RESEARCH -->
 <!-- ============================================ -->
-<section id="deep-research">
+<section id="deep-research" data-level="3">
 <h2>Deep Research (Investigación profunda)</h2>
 
 <p>Deep Research es el modo de investigación avanzada de Claude. En vez de hacer una búsqueda web simple y responder en segundos, Claude ejecuta múltiples búsquedas secuenciales, lee artículos completos, cruza referencias entre fuentes, y genera un informe detallado con citas verificables. Toma entre 1 y 5 minutos, pero la profundidad es incomparable.</p>
@@ -3886,7 +4026,7 @@ y presenta en tabla comparativa con fuentes citadas."</pre>
 <!-- ============================================ -->
 <!-- ARCHIVOS -->
 <!-- ============================================ -->
-<section id="archivos">
+<section id="archivos" data-level="2">
 <h2>Archivos y formatos: mejores prácticas</h2>
 
 <p>Cómo manejar archivos con Claude es una de las decisiones que más impacta en la calidad de los resultados. Aquí están las recomendaciones probadas:</p>
@@ -4219,7 +4359,7 @@ for pdf in glob.glob('*.pdf'):
 <!-- ============================================ -->
 <!-- MCP -->
 <!-- ============================================ -->
-<section id="mcp">
+<section id="mcp" data-level="2">
 <h2>MCP y conectores</h2>
 
 <p>El <strong>Model Context Protocol (MCP)</strong> es el sistema que conecta a Claude con servicios externos. Piénsalo como "enchufar" Claude a tus herramientas de trabajo.</p>
@@ -4300,7 +4440,7 @@ for pdf in glob.glob('*.pdf'):
 <!-- ============================================ -->
 <!-- SKILLS -->
 <!-- ============================================ -->
-<section id="skills">
+<section id="skills" data-level="3">
 <h2>Skills y herramientas</h2>
 
 <p>Las Skills son paquetes de instrucciones especializadas que amplían las capacidades de Claude. Cuando activas una skill, Claude sabe exactamente cómo crear archivos profesionales en formatos específicos.</p>
@@ -4338,7 +4478,7 @@ for pdf in glob.glob('*.pdf'):
 <!-- ============================================ -->
 <!-- INSTALAR SKILLS -->
 <!-- ============================================ -->
-<section id="instalar-skills">
+<section id="instalar-skills" data-level="3">
 <h2>Cómo instalar skills desde GitHub</h2>
 
 <p>Las skills comunitarias en GitHub amplían enormemente lo que Claude puede hacer. Una skill es simplemente una carpeta con un archivo <code>SKILL.md</code> — instrucciones especializadas que Claude lee automáticamente cuando son relevantes. Instalarlas es sencillo, y aquí te explico cada método paso a paso.</p>
@@ -4434,7 +4574,7 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
 <!-- ============================================ -->
 <!-- GITHUB PLATAFORMA -->
 <!-- ============================================ -->
-<section id="github-plataforma">
+<section id="github-plataforma" data-level="3">
 <h2>GitHub: qué es y para qué sirve</h2>
 
 <p><strong>GitHub</strong> es la plataforma en la nube más grande del mundo para guardar, compartir y colaborar en proyectos. Aunque nació para código, hoy la usa cualquier persona que necesite versionar archivos, publicar sitios web o compartir documentación — sin importar si sabe programar o no.</p>
@@ -4649,7 +4789,7 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
 <!-- ============================================ -->
 <!-- GITHUB -->
 <!-- ============================================ -->
-<section id="github">
+<section id="github" data-level="3">
 <h2>GitHub: repositorios, colaboración y publicación</h2>
 
 <p><strong>GitHub</strong> es la plataforma donde vive el código y los proyectos del mundo. No es solo para programadores — es donde se publican guías como esta, se instalan skills, se colabora en documentos, y se gestiona cualquier proyecto que necesite versiones e historial. Con tu cuenta activa ya puedes usarlo para todo lo que aparece en esta guía.</p>
@@ -4888,7 +5028,7 @@ tar -czf ~/skills-backup.tar.gz ~/.claude/skills/</pre>
 <!-- ============================================ -->
 <!-- GITHUB + GOOGLE DRIVE -->
 <!-- ============================================ -->
-<section id="github-drive">
+<section id="github-drive" data-level="3">
 <h2>Caso real: GitHub + Google Drive sincronizados</h2>
 
 <p>Esta sección documenta un flujo de trabajo real — el mismo que se usó para mantener esta guía actualizada. Si tienes Google Drive sincronizado en tu computadora (con la app de escritorio de Google Drive), puedes convertir esa carpeta en un repositorio de GitHub y publicar automáticamente en GitHub Pages cada vez que guardes un archivo.</p>
@@ -5206,7 +5346,7 @@ git pull origin main</pre></td>
 <!-- ============================================ -->
 <!-- NVIDIA NIM -->
 <!-- ============================================ -->
-<section id="nvidia-nim">
+<section id="nvidia-nim" data-level="3">
 <h2>NVIDIA NIM APIs — 100+ modelos de IA gratis</h2>
 
 <p><strong>NVIDIA NIM</strong> (NVIDIA Inference Microservices) es una biblioteca de más de 100 modelos de IA de vanguardia — DeepSeek, Llama, Mistral, Qwen, Gemma, y más — accesibles vía API desde <a href="https://build.nvidia.com" target="_blank">build.nvidia.com</a>, completamente gratis para desarrollo. Sin tarjeta de crédito. Sin vencimiento de prueba.</p>
@@ -5553,7 +5693,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- CMD BÁSICO -->
 <!-- ============================================ -->
-<section id="cmd-basico">
+<section id="cmd-basico" data-level="3">
 <h2>Terminal y CMD: comandos que necesitas saber</h2>
 
 <p>Varias secciones de esta guía (Claude Code, instalar skills, NVIDIA NIM, Python) requieren usar la <strong>terminal</strong> — esa ventana de texto negra que parece de película de hacker. No necesitas ser programador para usarla. Solo necesitas conocer 10 comandos.</p>
@@ -5749,7 +5889,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- DESKTOP COMMANDER -->
 <!-- ============================================ -->
-<section id="desktop-commander">
+<section id="desktop-commander" data-level="3">
 <h2>Desktop Commander</h2>
 <p class="subtitle">Cómo Claude deja de ser solo un chat y empieza a trabajar directamente en tu computador.</p>
 
@@ -5814,7 +5954,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- OBSIDIAN -->
 <!-- ============================================ -->
-<section id="obsidian">
+<section id="obsidian" data-level="3">
 <h2>Obsidian</h2>
 <p class="subtitle">Una app de notas que en vez de guardar información suelta, la conecta.</p>
 
@@ -5867,7 +6007,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- GRAFOS DE CONOCIMIENTO -->
 <!-- ============================================ -->
-<section id="grafos-conocimiento">
+<section id="grafos-conocimiento" data-level="3">
 <h2>Grafos de conocimiento — explicado para principiantes</h2>
 <p class="subtitle">La idea detrás de la "Vista de grafo" de Obsidian, explicada sin tecnicismos.</p>
 
@@ -5936,7 +6076,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- SEGURIDAD -->
 <!-- ============================================ -->
-<section id="seguridad">
+<section id="seguridad" data-level="ref">
 <h2>Seguridad y privacidad</h2>
 
 <p>Entender qué pasa con tus datos al usar Claude es fundamental, especialmente si trabajas con información sensible o confidencial de tu empresa.</p>
@@ -6039,7 +6179,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- FAQ -->
 <!-- ============================================ -->
-<section id="faq">
+<section id="faq" data-level="ref">
 <h2>Preguntas frecuentes</h2>
 <p>Respuestas verificadas con la documentación oficial de Anthropic (<a href="https://support.claude.ai" target="_blank">support.claude.ai</a> y <a href="https://docs.anthropic.com" target="_blank">docs.anthropic.com</a>), julio 2026.</p>
 
@@ -6207,7 +6347,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- ERRORES -->
 <!-- ============================================ -->
-<section id="errores">
+<section id="errores" data-level="ref">
 <h2>Errores comunes y cómo corregirlos</h2>
 
 <table>
@@ -6270,7 +6410,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- RECOMENDACIONES -->
 <!-- ============================================ -->
-<section id="recomendaciones">
+<section id="recomendaciones" data-level="ref">
 <h2>Recomendaciones de expertos</h2>
 
 <h3>Selección de modelo</h3>
@@ -6384,7 +6524,7 @@ Usa la función nim_chat() definida en utils/nim.py</pre>
 <!-- ============================================ -->
 <!-- RECURSOS -->
 <!-- ============================================ -->
-<section id="recursos">
+<section id="recursos" data-level="ref">
 <h2>Recursos y enlaces oficiales</h2>
 
 <h3>Documentación oficial de Anthropic</h3>
@@ -6697,6 +6837,105 @@ document.addEventListener('keydown', e => {
     openSearch();
   }
 });
+
+// ====== VISTA CURSO / REFERENCIA ======
+const COURSE_SECTIONS = {
+  1: ['intro','ruta','vocabulario','tokens','modelos','interfaces',
+      'primeros-pasos','configurar-claude','prompts','etiquetas-xml',
+      'antipatrones','refinamiento','prompt-biblioteca'],
+  2: ['contexto','proyectos','instrucciones','gestion-contexto',
+      'compactacion','comandos','ciclo-vida','archivos','mcp',
+      'cowork','cowork-setup','cowork-plugins','cowork-projects'],
+  3: ['extended-thinking','memoria','deep-research','skills',
+      'instalar-skills','github-plataforma','github','github-drive',
+      'nvidia-nim','cmd-basico','desktop-commander','obsidian','grafos-conocimiento'],
+};
+
+let viewMode   = 'referencia'; // 'curso' | 'referencia'
+let courseLevel = 1;            // 1 | 2 | 3
+
+function applyViewMode() {
+  const body = document.body;
+  const btn  = document.getElementById('view-toggle-btn');
+
+  if (viewMode === 'curso') {
+    body.classList.add('mode-curso');
+    body.classList.remove('nivel-1','nivel-2','nivel-3');
+    body.classList.add(`nivel-${courseLevel}`);
+    btn.textContent = '📖 Referencia';
+    btn.classList.add('active');
+    // Activate correct pill
+    document.querySelectorAll('.level-pill').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.pill) === courseLevel);
+    });
+    updateLevelProgress();
+    // Scroll to first section of this level
+    const first = COURSE_SECTIONS[courseLevel][0];
+    const el = document.getElementById(first);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    body.classList.remove('mode-curso','nivel-1','nivel-2','nivel-3');
+    btn.textContent = '📚 Curso';
+    btn.classList.remove('active');
+  }
+
+  try {
+    localStorage.setItem('guide-view-mode', viewMode);
+    localStorage.setItem('guide-course-level', courseLevel);
+  } catch(e) {}
+}
+
+function toggleViewMode() {
+  viewMode = viewMode === 'referencia' ? 'curso' : 'referencia';
+  applyViewMode();
+}
+
+function setCourseLevel(level) {
+  courseLevel = level;
+  if (viewMode !== 'curso') {
+    viewMode = 'curso';
+  }
+  applyViewMode();
+}
+
+function updateLevelProgress() {
+  // Simple scroll-based progress within current level sections
+  const ids = COURSE_SECTIONS[courseLevel] || [];
+  const fill = document.getElementById('level-progress-fill');
+  const label = document.getElementById('level-progress-label');
+  if (!fill || !ids.length) return;
+
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  if (!els.length) return;
+
+  const last = els[els.length - 1];
+  const lastBottom = last.getBoundingClientRect().bottom + window.scrollY;
+  const firstTop   = els[0].getBoundingClientRect().top + window.scrollY;
+  const totalH     = lastBottom - firstTop;
+  const scrolled   = Math.max(0, window.scrollY + window.innerHeight * 0.5 - firstTop);
+  const pct        = Math.min(100, Math.round((scrolled / totalH) * 100));
+
+  fill.style.width  = pct + '%';
+  if (label) label.textContent = pct + '% completado';
+}
+
+window.addEventListener('scroll', () => {
+  if (viewMode === 'curso') updateLevelProgress();
+}, { passive: true });
+
+// Restore saved view mode
+(function() {
+  try {
+    const savedMode  = localStorage.getItem('guide-view-mode');
+    const savedLevel = parseInt(localStorage.getItem('guide-course-level')) || 1;
+    if (savedMode === 'curso') {
+      viewMode    = 'curso';
+      courseLevel = savedLevel;
+      // Apply after DOM ready (already are, this is end of body)
+      applyViewMode();
+    }
+  } catch(e) {}
+})();
 
 // ====== THEME TOGGLE ======
 function toggleTheme() {
